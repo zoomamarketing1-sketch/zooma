@@ -1,0 +1,77 @@
+{
+  "name": "zooma",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "check-format": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "preview:preflight": "APP_ENV=preview tsx scripts/preflight.ts",
+    "production:preflight": "APP_ENV=production tsx scripts/preflight.ts",
+    "test": "vitest",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "build:preview": "prisma generate && next build",
+    "preview:preflight": "tsx scripts/preview-preflight.ts",
+    "preview:smoke": "tsx scripts/preview-smoke.ts",
+    "preview:headers": "tsx scripts/preview-headers.ts",
+    "preview:providers": "tsx scripts/preview-provider-checks.ts",
+    "preview:evidence": "tsx scripts/collect-preview-evidence.ts"
+  },
+  "prisma": {
+    "seed": "tsx ./prisma/seed.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1100.0",
+    "@aws-sdk/s3-request-presigner": "^3.1100.0",
+    "@prisma/client": "^5.22.0",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.38.1",
+    "argon2": "^0.45.1",
+    "clsx": "^2.1.1",
+    "google-auth-library": "^11.0.0",
+    "lucide-react": "^1.28.0",
+    "next": "16.2.12",
+    "otplib": "^13.4.1",
+    "qrcode": "^1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "resend": "^6.18.1",
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/browser-chromium": "^1.62.1",
+    "@playwright/test": "^1.62.1",
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/jest-axe": "^3.5.9",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.12.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.12",
+    "jest-axe": "^11.0.0",
+    "jsdom": "^30.0.1",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.10",
+    "vitest-axe": "^0.1.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "unrs-resolver",
+      "argon2"
+    ]
+  }
+}

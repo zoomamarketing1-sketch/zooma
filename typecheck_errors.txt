@@ -1,0 +1,44 @@
+e2e/approval-workflow.spec.ts(19,9): error TS2353: Object literal may only specify known properties, and 'body' does not exist in type 'Without<ContentItemCreateInput, ContentItemUncheckedCreateInput> & ContentItemUncheckedCreateInput'.
+e2e/approval-workflow.spec.ts(27,56): error TS2353: Object literal may only specify known properties, and 'contentId' does not exist in type 'ApprovalRequestWhereInput'.
+e2e/billing-integrity.spec.ts(18,9): error TS2353: Object literal may only specify known properties, and 'amount' does not exist in type 'Without<InvoiceCreateInput, InvoiceUncheckedCreateInput> & InvoiceUncheckedCreateInput'.
+e2e/billing-integrity.spec.ts(27,51): error TS2353: Object literal may only specify known properties, and 'targetId' does not exist in type 'AuditEventWhereInput'.
+e2e/billing-integrity.spec.ts(48,16): error TS2353: Object literal may only specify known properties, and 'targetId' does not exist in type 'AuditEventWhereInput'.
+e2e/client-portal.spec.ts(53,7): error TS2322: Type '{ userId: string; expiresAt: Date; }' is not assignable to type '(Without<SessionCreateInput, SessionUncheckedCreateInput> & SessionUncheckedCreateInput) | (Without<...> & SessionCreateInput)'.
+  Type '{ userId: string; expiresAt: Date; }' is not assignable to type 'Without<SessionCreateInput, SessionUncheckedCreateInput> & SessionUncheckedCreateInput'.
+    Property 'id' is missing in type '{ userId: string; expiresAt: Date; }' but required in type 'SessionUncheckedCreateInput'.
+e2e/sales-conversion.spec.ts(74,50): error TS2307: Cannot find module '../../src/modules/crm/application/conversion-service' or its corresponding type declarations.
+e2e/support-workflow.spec.ts(18,9): error TS2353: Object literal may only specify known properties, and 'title' does not exist in type 'Without<TicketCreateInput, TicketUncheckedCreateInput> & TicketUncheckedCreateInput'.
+scripts/preview-headers.ts(1,10): error TS2393: Duplicate function implementation.
+scripts/preview-provider-checks.ts(1,10): error TS2393: Duplicate function implementation.
+scripts/preview-smoke.ts(1,10): error TS2393: Duplicate function implementation.
+src/app/(public)/register/actions.ts(16,20): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(value: readonly Literal[], params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodLiteral<...>', gave the following error.
+    Argument of type 'string' is not assignable to parameter of type 'readonly Literal[]'.
+  Overload 2 of 2, '(value: "on", params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodLiteral<...>', gave the following error.
+    Object literal may only specify known properties, and 'invalid_type_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; }'.
+src/app/(public)/register/actions.ts(67,34): error TS2554: Expected 1 arguments, but got 2.
+src/app/(public)/register/page.tsx(53,16): error TS2367: This comparison appears to be unintentional because the types '"success"' and '"error"' have no overlap.
+src/app/(public)/register/page.tsx(53,60): error TS2339: Property 'fieldErrors' does not exist on type 'never'.
+src/app/(public)/register/page.tsx(54,70): error TS2339: Property 'fieldErrors' does not exist on type 'never'.
+src/app/portal/settings/security/actions.ts(11,26): error TS2551: Property 'userId' does not exist on type '{ user: { email: string; id: string; name: string | null; avatarUrl: string | null; createdAt: Date; updatedAt: Date; }; session: { user: { email: string; id: string; name: string | null; avatarUrl: string | null; createdAt: Date; updatedAt: Date; }; } & { ...; }; ... 4 more ...; hasPermission: (action: string) => b...'. Did you mean 'user'?
+src/app/portal/settings/security/actions.ts(16,22): error TS2551: Property 'userId' does not exist on type '{ user: { email: string; id: string; name: string | null; avatarUrl: string | null; createdAt: Date; updatedAt: Date; }; session: { user: { email: string; id: string; name: string | null; avatarUrl: string | null; createdAt: Date; updatedAt: Date; }; } & { ...; }; ... 4 more ...; hasPermission: (action: string) => b...'. Did you mean 'user'?
+src/lib/env/production-validation.spec.ts(8,7): error TS2420: Class 'LocalFsStorageProvider' incorrectly implements interface 'StorageProvider'.
+  Type 'LocalFsStorageProvider' is missing the following properties from type 'StorageProvider': getSignedDownloadUrl, getSignedUploadUrl, download
+src/lib/env/production-validation.spec.ts(16,7): error TS2420: Class 'S3StorageProvider' incorrectly implements interface 'StorageProvider'.
+  Type 'S3StorageProvider' is missing the following properties from type 'StorageProvider': getSignedDownloadUrl, getSignedUploadUrl, download
+src/lib/env/production-validation.spec.ts(34,9): error TS2416: Property 'sendMagicLink' in type 'DevelopmentMailProvider' is not assignable to the same property in base type 'MailProvider'.
+  Type '(to: string, link: string) => Promise<{ id: string; }>' is not assignable to type '(email: string, rawToken: string) => Promise<void>'.
+    Type 'Promise<{ id: string; }>' is not assignable to type 'Promise<void>'.
+      Type '{ id: string; }' is not assignable to type 'void'.
+src/lib/env/production-validation.spec.ts(35,9): error TS2416: Property 'sendOtp' in type 'DevelopmentMailProvider' is not assignable to the same property in base type 'MailProvider'.
+  Type '(to: string, code: string) => Promise<{ id: string; }>' is not assignable to type '(email: string, otp: string) => Promise<void>'.
+    Type 'Promise<{ id: string; }>' is not assignable to type 'Promise<void>'.
+      Type '{ id: string; }' is not assignable to type 'void'.
+src/lib/env/production-validation.spec.ts(39,9): error TS2416: Property 'sendMagicLink' in type 'ResendMailProvider' is not assignable to the same property in base type 'MailProvider'.
+  Type '(to: string, link: string) => Promise<{ id: string; }>' is not assignable to type '(email: string, rawToken: string) => Promise<void>'.
+    Type 'Promise<{ id: string; }>' is not assignable to type 'Promise<void>'.
+      Type '{ id: string; }' is not assignable to type 'void'.
+src/lib/env/production-validation.spec.ts(40,9): error TS2416: Property 'sendOtp' in type 'ResendMailProvider' is not assignable to the same property in base type 'MailProvider'.
+  Type '(to: string, code: string) => Promise<{ id: string; }>' is not assignable to type '(email: string, otp: string) => Promise<void>'.
+    Type 'Promise<{ id: string; }>' is not assignable to type 'Promise<void>'.
+      Type '{ id: string; }' is not assignable to type 'void'.

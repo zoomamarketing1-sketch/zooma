@@ -1,0 +1,136 @@
+
+
+
+
+
+Running 33 tests using 1 worker
+
+[1/33] [chromium] › e2e/admin-isolation.spec.ts:4:7 › Admin Portal: Access Control › unauthenticated user is redirected to login
+
+[2/33] [chromium] › e2e/admin-isolation.spec.ts:10:7 › Admin Portal: Access Control › unauthenticated user cannot access any admin sub-route
+
+
+
+
+[3/33] [chromium] › e2e/admin-isolation.spec.ts:18:7 › Admin Portal: Access Control › admin API endpoints require authentication
+
+[4/33] [chromium] › e2e/admin-isolation.spec.ts:24:7 › Admin Portal: Access Control › admin portal is inaccessible without ZOOMA_INTERNAL_TENANT_ID configuration
+
+[5/33] [chromium] › e2e/admin-isolation.spec.ts:38:7 › Admin Portal: Navigation Structure › admin routes are not publicly cached
+[6/33] [chromium] › e2e/auth-a11y.spec.ts:4:7 › Login Form Accessibility & Functionality › initial state should be accessible and have correct attributes
+
+[7/33] [chromium] › e2e/auth-a11y.spec.ts:19:7 › Login Form Accessibility & Functionality › validation errors should set aria-invalid and focus first invalid field
+
+[8/33] [chromium] › e2e/auth-a11y.spec.ts:40:7 › Login Form Accessibility & Functionality › keyboard interaction works
+
+[9/33] [chromium] › e2e/auth.spec.ts:37:7 › Phase 6A: Identity & Authentication E2E › Registration Flow with OTP and Security Block
+
+[10/33] [chromium] › e2e/auth.spec.ts:75:7 › Phase 6A: Identity & Authentication E2E › Forgot Password Flow with OTP
+
+
+[11/33] [chromium] › e2e/booking-a11y.spec.ts:4:7 › Booking Form Accessibility & Functionality › initial state should be accessible and have correct attributes
+
+[12/33] [chromium] › e2e/booking-a11y.spec.ts:19:7 › Booking Form Accessibility & Functionality › validation errors should set aria-invalid
+
+[13/33] [chromium] › e2e/booking-a11y.spec.ts:29:7 › Booking Form Accessibility & Functionality › keyboard interaction works through the form
+
+[14/33] [chromium] › e2e/client-portal.spec.ts:40:7 › Client Portal Isolation › Client A attempts to access Tenant B project and fails safely
+[15/33] [chromium] › e2e/public-crm.spec.ts:24:7 › Public to CRM › Submit the real /book form and verify Lead is persisted
+
+
+[16/33] [chromium] › e2e/rbac-enforcement.spec.ts:30:7 › RBAC Enforcement & Redirects › Unauthenticated API request receives exact 307 to login route without sensitive params
+
+[17/33] [chromium] › e2e/rbac-enforcement.spec.ts:50:7 › RBAC Enforcement & Redirects › Authenticated but unauthorized request receives 403 or safe denial
+[18/33] [chromium] › e2e/role-security-step-up.spec.ts:91:7 › Role Security and Step-Up › Unauthenticated request redirects to login
+[19/33] [chromium] › e2e/role-security-step-up.spec.ts:110:7 › Role Security and Step-Up › Authenticated authorized employee with expired step-up assurance is redirected to step-up
+[20/33] [chromium] › e2e/role-security-step-up.spec.ts:134:7 › Role Security and Step-Up › Authenticated employee without admin.security.manage permission is denied
+[21/33] [chromium] › e2e/role-security-step-up.spec.ts:177:7 › Role Security and Step-Up › Authenticated authorized employee with valid step-up assurance succeeds
+[22/33] [chromium] › e2e/sales-conversion.spec.ts:74:7 › Sales Conversion Workflow › converts a lead into a client successfully transactionally
+[23/33] [chromium] › e2e/security-blocking.spec.ts:17:7 › Phase 6C Security Blocking › SecurityBlock can be created and is detected by checkActiveBlocks logic
+[24/33] [chromium] › e2e/security-blocking.spec.ts:62:7 › Phase 6C Security Blocking › Revoked SecurityBlock is ignored by active-block queries
+[25/33] [chromium] › e2e/security-center.spec.ts:114:7 › Security Center - Full Evidence › Session Loading and Isolation
+
+
+
+[26/33] [chromium] › e2e/security-center.spec.ts:140:7 › Security Center - Full Evidence › Revoking sessions
+
+
+
+[27/33] [chromium] › e2e/security-center.spec.ts:163:7 › Security Center - Full Evidence › Password Change Flow and Reauthentication
+
+
+
+[28/33] [chromium] › e2e/security-center.spec.ts:228:7 › Security Center - Full Evidence › Google is shown honestly as unavailable when disabled, and cannot remove password
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  1) [chromium] › e2e/security-center.spec.ts:228:7 › Security Center - Full Evidence › Google is shown honestly as unavailable when disabled, and cannot remove password 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('text=هذه الميزة غير مفعلة حالياً')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for locator('text=هذه الميزة غير مفعلة حالياً')
+        3 × waiting for "http://localhost:3000/portal" navigation to finish...
+          - navigated to "http://localhost:3000/portal"
+
+
+      234 |     
+      235 |     // Check google status
+    > 236 |     await expect(page.locator('text=هذه الميزة غير مفعلة حالياً')).toBeVisible()
+          |                                                                    ^
+      237 |
+      238 |     // No fake google linking request is sent on page load
+      239 |     // There is no "Remove password" button
+        at /home/moayad/Desktop/zooma/e2e/security-center.spec.ts:236:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/security-center-Security-C-c69a8--and-cannot-remove-password-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/security-center-Security-C-c69a8--and-cannot-remove-password-chromium/error-context.md
+
+    Error Context: test-results/security-center-Security-C-c69a8--and-cannot-remove-password-chromium/error-context.md
+
+
+[29/33] [chromium] › e2e/support-workflow.spec.ts:54:7 › Support Workflow › Support workflow isolates internal notes from clients
+[30/33] [chromium] › e2e/tenant-isolation.spec.ts:8:7 › Tenant Isolation & Security › unauthenticated users are redirected to login
+
+[31/33] [chromium] › e2e/tenant-isolation.spec.ts:17:7 › Tenant Isolation & Security › direct API access without session is rejected
+[32/33] [future-phase] › e2e/future-phase/approval-workflow.spec.ts:31:7 › Approval Workflow › Staff creates approval, client approves
+[33/33] [future-phase] › e2e/future-phase/billing-integrity.spec.ts:33:7 › Billing Integrity › Invoice creation computes server-side and logs audit events
+  1 failed
+    [chromium] › e2e/security-center.spec.ts:228:7 › Security Center - Full Evidence › Google is shown honestly as unavailable when disabled, and cannot remove password 
+  2 skipped
+  30 passed (23.0s)
+
+[36m  Serving HTML report at http://localhost:9323. Press Ctrl+C to quit.[39m

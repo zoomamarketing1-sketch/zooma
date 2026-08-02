@@ -1,0 +1,9 @@
+allowBuilds:
+  '@playwright/browser-chromium': true
+  argon2: true
+  esbuild: set this to true or false
+  sharp: set this to true or false
+  unrs-resolver: set this to true or false
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

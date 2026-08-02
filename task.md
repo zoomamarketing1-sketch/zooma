@@ -1,0 +1,28 @@
+- `[x]` 1. **Schema & Database Migrations**
+  - `[x]` Add `SecurityBlock`, `SecuritySignal`, `BlockAppeal` models to `prisma/schema.prisma`.
+  - `[x]` Extend `SecurityEvent` to support deduplication (`count`, `lastSeenAt`).
+  - `[x]` Add missing permissions to `prisma/seed.ts` (e.g. `security.dashboard.read`).
+  - `[x]` Generate and apply Prisma migration (`pnpm prisma migrate dev --create-only --name phase_6c_security_operations`).
+- `[x]` 2. **Core IP & Digesting Infrastructure**
+  - `[x]` Implement `src/lib/security/ip-resolver.ts` for strictly resolving client IP and producing HMAC digests.
+- `[x]` 3. **Security Engines**
+  - `[x]` `src/modules/security/application/signal-service.ts` (Record & query signals).
+  - `[x]` `src/modules/security/application/risk-engine.ts` (Evaluate rules and calculate risk band).
+  - `[x]` `src/modules/security/application/block-service.ts` (Create/Revoke Blocks, Handle Precedence).
+  - `[x]` Update `src/modules/security/application/security-event-service.ts` for deduplication.
+- `[x]` 4. **Vercel Firewall Boundary (Edge Sync)**
+  - `[x]` `src/modules/security/infrastructure/edge-firewall.ts` interface and dummy/test adapter.
+  - `[x]` Outbox handler for syncing edge blocks.
+- `[x]` 5. **Site-Wide Enforcement**
+  - `[x]` Refactor `src/middleware.ts` to check temporary global blocks (optimistic check).
+  - `[x]` Integrate strict block enforcement into `src/modules/auth/application/admin-context.ts` and `portal-context.ts`.
+- `[x]` 6. **Admin Command Center**
+  - `[x]` Admin UI routes (`/admin/security`, `/admin/security/events`, `/admin/security/blocks`, `/admin/security/appeals`).
+  - `[x]` Security API Routes.
+  - `[x]` Block Appeal submission page (`/blocked` and `/block-appeal`).
+- `[x]` 7. **Integration & Fraud Checks**
+  - `[x]` Add signal triggers to login failures, OTP failures, cross-tenant violations.
+  - `[x]` Write Playwright E2E tests for block scenarios and appeal flow.
+- `[x]` 8. **Final Audit & Execution**
+  - `[x]` Create `docs/audits/phase_6c_security_operations_audit.md`.
+  - `[x]` Run full verification sequence (`bash scripts/audit-sequence.sh`) — exit code 0.

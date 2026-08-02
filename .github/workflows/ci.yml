@@ -1,0 +1,55 @@
+name: ZOOMA CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+
+    env:
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      SESSION_SECRET: "ci_secret_key_1234567890123456789012"
+      MAGIC_LINK_SECRET: "ci_magic_link_key_123456789012345678"
+      S3_ENDPOINT: "http://localhost:9000"
+      S3_REGION: "us-east-1"
+      S3_BUCKET: "test-bucket"
+      S3_ACCESS_KEY: "admin"
+      S3_SECRET_KEY: "admin"
+      NODE_ENV: "test"
+
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install dependencies
+        run: pnpm config set ignore-scripts true && pnpm install
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Audit Sequence
+        run: bash scripts/audit-sequence.sh
+        env:
+          VITEST_DATABASE_URL: "postgresql://zooma:zooma_password@localhost:5432/zooma_vitest_test?schema=public"
+          PLAYWRIGHT_DATABASE_URL: "postgresql://zooma:zooma_password@localhost:5432/zooma_playwright_test?schema=public"
+          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+          SESSION_SECRET: "ci_secret_key_1234567890123456789012"
+          MAGIC_LINK_SECRET: "ci_magic_link_key_123456789012345678"
+          S3_ENDPOINT: "http://localhost:9000"
+          S3_REGION: "us-east-1"
+          S3_BUCKET: "test-bucket"
+          S3_ACCESS_KEY: "admin"
+          S3_SECRET_KEY: "admin"
+          NODE_ENV: "test"

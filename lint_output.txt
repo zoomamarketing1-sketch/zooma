@@ -1,0 +1,138 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+$ eslint
+
+/home/moayad/Desktop/zooma/e2e/public-crm.spec.ts
+  12:11  warning  '_zoomaTenant' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/fix_any.js
+  1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/moayad/Desktop/zooma/fix_eslint.js
+  1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/moayad/Desktop/zooma/fix_unused.js
+  1:12  error    A `require()` style import is forbidden         @typescript-eslint/no-require-imports
+  9:11  warning  'fileMatch' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(public)/login/actions.ts
+  83:14  warning  '_e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/admin/_components/admin-header.tsx
+  28:31  warning  '_user' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/admin/page.tsx
+  14:9  warning  '_headersList' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/api/files/upload/route.ts
+  48:11  warning  '_purpose' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/error.tsx
+  3:40  warning  '_error' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/portal/_components/portal-header.tsx
+  20:99  error  Parsing error: ';' expected
+
+/home/moayad/Desktop/zooma/src/app/portal/project/page.tsx
+  64:47  warning  '_index' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/portal/settings/security/page.tsx
+  9:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/app/portal/support/[ticketId]/page.tsx
+  68:38  warning  '_index' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/env/production-validation.spec.ts
+   9:16  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+   9:30  warning  '_body' is defined but never used         @typescript-eslint/no-unused-vars
+   9:45  warning  '_mimeType' is defined but never used     @typescript-eslint/no-unused-vars
+  10:24  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  11:30  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  11:44  warning  '_expiresIn' is defined but never used    @typescript-eslint/no-unused-vars
+  12:28  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  12:42  warning  '_contentType' is defined but never used  @typescript-eslint/no-unused-vars
+  12:64  warning  '_expiresIn' is defined but never used    @typescript-eslint/no-unused-vars
+  13:18  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  14:16  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  15:26  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  16:21  warning  '_prefix' is defined but never used       @typescript-eslint/no-unused-vars
+  20:16  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  20:30  warning  '_body' is defined but never used         @typescript-eslint/no-unused-vars
+  20:45  warning  '_mimeType' is defined but never used     @typescript-eslint/no-unused-vars
+  21:24  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  22:30  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  22:44  warning  '_expiresIn' is defined but never used    @typescript-eslint/no-unused-vars
+  23:28  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  23:42  warning  '_contentType' is defined but never used  @typescript-eslint/no-unused-vars
+  23:64  warning  '_expiresIn' is defined but never used    @typescript-eslint/no-unused-vars
+  24:18  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  25:16  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  26:26  warning  '_key' is defined but never used          @typescript-eslint/no-unused-vars
+  27:21  warning  '_prefix' is defined but never used       @typescript-eslint/no-unused-vars
+  39:14  warning  '_to' is defined but never used           @typescript-eslint/no-unused-vars
+  39:27  warning  '_subject' is defined but never used      @typescript-eslint/no-unused-vars
+  39:45  warning  '_body' is defined but never used         @typescript-eslint/no-unused-vars
+  40:23  warning  '_email' is defined but never used        @typescript-eslint/no-unused-vars
+  40:39  warning  '_rawToken' is defined but never used     @typescript-eslint/no-unused-vars
+  41:17  warning  '_email' is defined but never used        @typescript-eslint/no-unused-vars
+  41:33  warning  '_otp' is defined but never used          @typescript-eslint/no-unused-vars
+  44:14  warning  '_to' is defined but never used           @typescript-eslint/no-unused-vars
+  44:27  warning  '_subject' is defined but never used      @typescript-eslint/no-unused-vars
+  44:45  warning  '_body' is defined but never used         @typescript-eslint/no-unused-vars
+  45:23  warning  '_email' is defined but never used        @typescript-eslint/no-unused-vars
+  45:39  warning  '_rawToken' is defined but never used     @typescript-eslint/no-unused-vars
+  46:17  warning  '_email' is defined but never used        @typescript-eslint/no-unused-vars
+  46:33  warning  '_otp' is defined but never used          @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/security/rate-limit.ts
+  73:24  warning  '_limit' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/admin/application/admin-services.ts
+  11:48  warning  '_ctx' is defined but never used     @typescript-eslint/no-unused-vars
+  44:86  warning  '_status' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/otp-service.ts
+  176:12  warning  '__e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/files/infrastructure/storage.ts
+   86:14  warning  '_e' is defined but never used                 @typescript-eslint/no-unused-vars
+  103:43  warning  '_mimeType' is defined but never used          @typescript-eslint/no-unused-vars
+  109:43  warning  '_expiresInSeconds' is defined but never used  @typescript-eslint/no-unused-vars
+  113:41  warning  '_mimeType' is defined but never used          @typescript-eslint/no-unused-vars
+  113:60  warning  '_expiresInSeconds' is defined but never used  @typescript-eslint/no-unused-vars
+  121:14  warning  '_e' is defined but never used                 @typescript-eslint/no-unused-vars
+  129:14  warning  '_e' is defined but never used                 @typescript-eslint/no-unused-vars
+  149:43  warning  '_expiresInSeconds' is defined but never used  @typescript-eslint/no-unused-vars
+  153:41  warning  '_mimeType' is defined but never used          @typescript-eslint/no-unused-vars
+  153:60  warning  '_expiresInSeconds' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/notifications/infrastructure/mail.ts
+   12:23  warning  '_email' is defined but never used     @typescript-eslint/no-unused-vars
+   12:39  warning  '_rawToken' is defined but never used  @typescript-eslint/no-unused-vars
+   42:14  warning  '_e' is defined but never used         @typescript-eslint/no-unused-vars
+  147:14  warning  '__error' is defined but never used    @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/accessibility.test.tsx
+  5:17  error  Parsing error: 'from' expected
+
+/home/moayad/Desktop/zooma/test/auth.test.ts
+  32:11  warning  '_emailHash' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/file-security.test.ts
+  28:42  warning  '_filename' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/phase6a-remediation.test.ts
+  41:11  warning  '_result' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/registration-concurrency.test.ts
+  66:11  warning  '_rejected' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/tenant.test.ts
+  87:11  warning  '_projectA' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/test-mail-helper.ts
+  40:16  warning  '_e' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 80 problems (7 errors, 73 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

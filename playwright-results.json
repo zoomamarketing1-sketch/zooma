@@ -1,0 +1,1516 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/moayad/Desktop/zooma/node_modules/@playwright/test/cli.js",
+      "test",
+      "--reporter=json"
+    ],
+    "configFile": "/home/moayad/Desktop/zooma/playwright.config.ts",
+    "rootDir": "/home/moayad/Desktop/zooma/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 6
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/moayad/Desktop/zooma/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 6
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/moayad/Desktop/zooma/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 6,
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "timeout": 120000,
+      "env": {
+        "APP_ENV": "test",
+        "TEST_RUN_ID": "pw-1785598127600",
+        "TEST_WORKER_ID": "playwright-server"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "admin-isolation.spec.ts",
+      "file": "admin-isolation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Admin Portal: Access Control",
+          "file": "admin-isolation.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "unauthenticated user is redirected to login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1927,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:52.070Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb152bbf140a03b94eba-6d7363810117517a28f2",
+              "file": "admin-isolation.spec.ts",
+              "line": 4,
+              "column": 7
+            },
+            {
+              "title": "unauthenticated user cannot access any admin sub-route",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4862,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:51.991Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb152bbf140a03b94eba-4e04d2cb25946a131ef1",
+              "file": "admin-isolation.spec.ts",
+              "line": 10,
+              "column": 7
+            },
+            {
+              "title": "admin API endpoints require authentication",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 776,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[401, 403, 400, 302]\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[401, 403, 400, 302]\u001b[39m\n    at /home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts:21:34",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                          "column": 34,
+                          "line": 21
+                        },
+                        "snippet": "  19 |     // File download requires session - should fail without one\n  20 |     const res = await request.get('/api/files/download?id=nonexistent')\n> 21 |     expect([401, 403, 400, 302]).toContain(res.status())\n     |                                  ^\n  22 |   })\n  23 |\n  24 |   test('admin portal is inaccessible without ZOOMA_INTERNAL_TENANT_ID configuration', async ({ page }) => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                            "column": 34,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected value: \u001b[32m500\u001b[39m\nReceived array: \u001b[31m[401, 403, 400, 302]\u001b[39m\n\n  19 |     // File download requires session - should fail without one\n  20 |     const res = await request.get('/api/files/download?id=nonexistent')\n> 21 |     expect([401, 403, 400, 302]).toContain(res.status())\n     |                                  ^\n  22 |   })\n  23 |\n  24 |   test('admin portal is inaccessible without ZOOMA_INTERNAL_TENANT_ID configuration', async ({ page }) => {\n    at /home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts:21:34"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:52.035Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/admin-isolation-Admin-Port-5d0d5-ints-require-authentication-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                        "column": 34,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "cb152bbf140a03b94eba-3a6878a2cd5299d4d5a9",
+              "file": "admin-isolation.spec.ts",
+              "line": 18,
+              "column": 7
+            },
+            {
+              "title": "admin portal is inaccessible without ZOOMA_INTERNAL_TENANT_ID configuration",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 2114,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:52.059Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb152bbf140a03b94eba-2e0a242311002d8c70f9",
+              "file": "admin-isolation.spec.ts",
+              "line": 24,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "Admin Portal: Navigation Structure",
+          "file": "admin-isolation.spec.ts",
+          "line": 34,
+          "column": 6,
+          "specs": [
+            {
+              "title": "admin routes are not publicly cached",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "failed",
+                      "duration": 2057,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/private|no-store/\u001b[39m\nReceived string:  \u001b[31m\"no-cache, must-revalidate\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/private|no-store/\u001b[39m\nReceived string:  \u001b[31m\"no-cache, must-revalidate\"\u001b[39m\n    at /home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts:44:28",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                          "column": 28,
+                          "line": 44
+                        },
+                        "snippet": "  42 |     // Should either redirect (no cache header for redirect) or have private/no-store\n  43 |     if (cacheControl) {\n> 44 |       expect(cacheControl).toMatch(/private|no-store/)\n     |                            ^\n  45 |     }\n  46 |   })\n  47 | })"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                            "column": 28,
+                            "line": 44
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/private|no-store/\u001b[39m\nReceived string:  \u001b[31m\"no-cache, must-revalidate\"\u001b[39m\n\n  42 |     // Should either redirect (no cache header for redirect) or have private/no-store\n  43 |     if (cacheControl) {\n> 44 |       expect(cacheControl).toMatch(/private|no-store/)\n     |                            ^\n  45 |     }\n  46 |   })\n  47 | })\n    at /home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts:44:28"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:52.174Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/moayad/Desktop/zooma/test-results/admin-isolation-Admin-Port-6be31-tes-are-not-publicly-cached-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/admin-isolation-Admin-Port-6be31-tes-are-not-publicly-cached-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/admin-isolation.spec.ts",
+                        "column": 28,
+                        "line": 44
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "cb152bbf140a03b94eba-42f4fd2001bbf5925e42",
+              "file": "admin-isolation.spec.ts",
+              "line": 38,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "approval-workflow.spec.ts",
+      "file": "approval-workflow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Approval Workflow",
+          "file": "approval-workflow.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Staff creates approval, client approves",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 5,
+                      "status": "failed",
+                      "duration": 1,
+                      "error": {
+                        "message": "Error: Client tenant needed",
+                        "stack": "Error: Client tenant needed\n    at /home/moayad/Desktop/zooma/e2e/approval-workflow.spec.ts:12:24",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/approval-workflow.spec.ts",
+                          "column": 24,
+                          "line": 12
+                        },
+                        "snippet": "  10 |   test.beforeAll(async () => {\n  11 |     const client = await prisma.tenant.findFirst({ where: { kind: 'CLIENT' } })\n> 12 |     if (!client) throw new Error('Client tenant needed')\n     |                        ^\n  13 |     tenantId = client.id\n  14 |\n  15 |     const content = await prisma.contentItem.create({"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/approval-workflow.spec.ts",
+                            "column": 24,
+                            "line": 12
+                          },
+                          "message": "Error: Client tenant needed\n\n  10 |   test.beforeAll(async () => {\n  11 |     const client = await prisma.tenant.findFirst({ where: { kind: 'CLIENT' } })\n> 12 |     if (!client) throw new Error('Client tenant needed')\n     |                        ^\n  13 |     tenantId = client.id\n  14 |\n  15 |     const content = await prisma.contentItem.create({\n    at /home/moayad/Desktop/zooma/e2e/approval-workflow.spec.ts:12:24"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:52.110Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/approval-workflow-Approval-d4650-es-approval-client-approves-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/approval-workflow-Approval-d4650-es-approval-client-approves-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/approval-workflow.spec.ts",
+                        "column": 24,
+                        "line": 12
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "bab3a5560bd7074681b8-573993b11ec7f2a5649c",
+              "file": "approval-workflow.spec.ts",
+              "line": 31,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "auth-a11y.spec.ts",
+      "file": "auth-a11y.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Login Form Accessibility & Functionality",
+          "file": "auth-a11y.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "initial state should be accessible and have correct attributes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 5,
+                      "status": "passed",
+                      "duration": 1481,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:53.094Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ae28165331b68401a981-a564c2689ea95a8080bf",
+              "file": "auth-a11y.spec.ts",
+              "line": 4,
+              "column": 7
+            },
+            {
+              "title": "validation errors should set aria-invalid and focus first invalid field",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 2050,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:53.586Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ae28165331b68401a981-a3867339193aeded5c07",
+              "file": "auth-a11y.spec.ts",
+              "line": 19,
+              "column": 7
+            },
+            {
+              "title": "keyboard interaction works",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1561,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:54.433Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ae28165331b68401a981-8f6ed58de50f3ec2e4c6",
+              "file": "auth-a11y.spec.ts",
+              "line": 40,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "auth.spec.ts",
+      "file": "auth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Phase 6A: Identity & Authentication E2E",
+          "file": "auth.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Registration Flow with OTP and Security Block",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 5608,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:54.618Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d748ac400d08b85935ef-520ca8e9cfb8c5aa2d96",
+              "file": "auth.spec.ts",
+              "line": 37,
+              "column": 7
+            },
+            {
+              "title": "Forgot Password Flow with OTP",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 4,
+                      "status": "failed",
+                      "duration": 10271,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mnull\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mnull\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n    at /home/moayad/Desktop/zooma/e2e/auth.spec.ts:109:52",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/auth.spec.ts",
+                          "column": 52,
+                          "line": 109
+                        },
+                        "snippet": "  107 |\n  108 |     // 4. Get OTP\n> 109 |     await expect.poll(() => getOtpForEmail(email)).toBeTruthy()\n      |                                                    ^\n  110 |     const resetOtpData = getOtpForEmail(email)\n  111 |     const otp = resetOtpData!.otp\n  112 |     expect(otp).toMatch(/^\\d{6}$/)"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/auth.spec.ts",
+                            "column": 52,
+                            "line": 109
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mnull\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n\n  107 |\n  108 |     // 4. Get OTP\n> 109 |     await expect.poll(() => getOtpForEmail(email)).toBeTruthy()\n      |                                                    ^\n  110 |     const resetOtpData = getOtpForEmail(email)\n  111 |     const otp = resetOtpData!.otp\n  112 |     expect(otp).toMatch(/^\\d{6}$/)\n    at /home/moayad/Desktop/zooma/e2e/auth.spec.ts:109:52"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:55.421Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/moayad/Desktop/zooma/test-results/auth-Phase-6A-Identity-Aut-80c65-rgot-Password-Flow-with-OTP-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/auth-Phase-6A-Identity-Aut-80c65-rgot-Password-Flow-with-OTP-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/auth.spec.ts",
+                        "column": 52,
+                        "line": 109
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "d748ac400d08b85935ef-b7c2fb8f143f0407a839",
+              "file": "auth.spec.ts",
+              "line": 75,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "billing-integrity.spec.ts",
+      "file": "billing-integrity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Billing Integrity",
+          "file": "billing-integrity.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Invoice creation computes server-side and logs audit events",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 5,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: Client tenant needed",
+                        "stack": "Error: Client tenant needed\n    at /home/moayad/Desktop/zooma/e2e/billing-integrity.spec.ts:12:24",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/billing-integrity.spec.ts",
+                          "column": 24,
+                          "line": 12
+                        },
+                        "snippet": "  10 |   test.beforeAll(async () => {\n  11 |     const client = await prisma.tenant.findFirst({ where: { kind: 'CLIENT' } })\n> 12 |     if (!client) throw new Error('Client tenant needed')\n     |                        ^\n  13 |     tenantId = client.id\n  14 |\n  15 |     const invoice = await prisma.invoice.create({"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/billing-integrity.spec.ts",
+                            "column": 24,
+                            "line": 12
+                          },
+                          "message": "Error: Client tenant needed\n\n  10 |   test.beforeAll(async () => {\n  11 |     const client = await prisma.tenant.findFirst({ where: { kind: 'CLIENT' } })\n> 12 |     if (!client) throw new Error('Client tenant needed')\n     |                        ^\n  13 |     tenantId = client.id\n  14 |\n  15 |     const invoice = await prisma.invoice.create({\n    at /home/moayad/Desktop/zooma/e2e/billing-integrity.spec.ts:12:24"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:54.756Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/billing-integrity-Billing--ca427--side-and-logs-audit-events-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/billing-integrity-Billing--ca427--side-and-logs-audit-events-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/billing-integrity.spec.ts",
+                        "column": 24,
+                        "line": 12
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1b9839af22a6828c65cc-52c1020dbc5df759a1d2",
+              "file": "billing-integrity.spec.ts",
+              "line": 33,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "booking-a11y.spec.ts",
+      "file": "booking-a11y.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Booking Form Accessibility & Functionality",
+          "file": "booking-a11y.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "initial state should be accessible and have correct attributes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 5,
+                      "status": "passed",
+                      "duration": 1754,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:55.926Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "688a0699c87e830e150d-6214c7cfefb3ba76d3bb",
+              "file": "booking-a11y.spec.ts",
+              "line": 4,
+              "column": 7
+            },
+            {
+              "title": "validation errors should set aria-invalid",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1928,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:55.888Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "688a0699c87e830e150d-b2989ea073354887c489",
+              "file": "booking-a11y.spec.ts",
+              "line": 19,
+              "column": 7
+            },
+            {
+              "title": "keyboard interaction works through the form",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1824,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:56.029Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "688a0699c87e830e150d-d14df7d4c74934858b17",
+              "file": "booking-a11y.spec.ts",
+              "line": 29,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "client-portal.spec.ts",
+      "file": "client-portal.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Client Portal Isolation",
+          "file": "client-portal.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Client A attempts to access Tenant B project and fails safely",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: Need at least two CLIENT tenants to test isolation",
+                        "stack": "Error: Need at least two CLIENT tenants to test isolation\n    at /home/moayad/Desktop/zooma/e2e/client-portal.spec.ts:21:13",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/client-portal.spec.ts",
+                          "column": 13,
+                          "line": 21
+                        },
+                        "snippet": "  19 |     if (clients.length < 2) {\n  20 |       // Need two clients for isolation testing. The seed should have them.\n> 21 |       throw new Error('Need at least two CLIENT tenants to test isolation')\n     |             ^\n  22 |     }\n  23 |\n  24 |     tenantAId = clients[0].id"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/client-portal.spec.ts",
+                            "column": 13,
+                            "line": 21
+                          },
+                          "message": "Error: Need at least two CLIENT tenants to test isolation\n\n  19 |     if (clients.length < 2) {\n  20 |       // Need two clients for isolation testing. The seed should have them.\n> 21 |       throw new Error('Need at least two CLIENT tenants to test isolation')\n     |             ^\n  22 |     }\n  23 |\n  24 |     tenantAId = clients[0].id\n    at /home/moayad/Desktop/zooma/e2e/client-portal.spec.ts:21:13"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:57.440Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/client-portal-Client-Porta-644db--B-project-and-fails-safely-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/client-portal-Client-Porta-644db--B-project-and-fails-safely-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/client-portal.spec.ts",
+                        "column": 13,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "6a84f0bd612ff1e3425e-ac31fcb0548e39fcf260",
+              "file": "client-portal.spec.ts",
+              "line": 39,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "public-crm.spec.ts",
+      "file": "public-crm.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Public to CRM",
+          "file": "public-crm.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Submit the real /book form and verify Lead is persisted",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 1,
+                      "error": {
+                        "message": "TypeError: Cannot read properties of null (reading 'id')",
+                        "stack": "TypeError: Cannot read properties of null (reading 'id')\n    at /home/moayad/Desktop/zooma/e2e/public-crm.spec.ts:13:37",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/public-crm.spec.ts",
+                          "column": 37,
+                          "line": 13
+                        },
+                        "snippet": "  11 |     // Setup\n  12 |     const zoomaTenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } })\n> 13 |     internalTenantId = zoomaTenant!.id\n     |                                     ^\n  14 |     \n  15 |     // Clear leads created by this test\n  16 |     await prisma.lead.deleteMany({ where: { email: { startsWith: 'e2e-book-' } } })"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/public-crm.spec.ts",
+                            "column": 37,
+                            "line": 13
+                          },
+                          "message": "TypeError: Cannot read properties of null (reading 'id')\n\n  11 |     // Setup\n  12 |     const zoomaTenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } })\n> 13 |     internalTenantId = zoomaTenant!.id\n     |                                     ^\n  14 |     \n  15 |     // Clear leads created by this test\n  16 |     await prisma.lead.deleteMany({ where: { email: { startsWith: 'e2e-book-' } } })\n    at /home/moayad/Desktop/zooma/e2e/public-crm.spec.ts:13:37"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:58.551Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/public-crm-Public-to-CRM-S-257bf-nd-verify-Lead-is-persisted-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/public-crm-Public-to-CRM-S-257bf-nd-verify-Lead-is-persisted-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/public-crm.spec.ts",
+                        "column": 37,
+                        "line": 13
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "df46baf60edf9e11d0a7-4dd18453289d8f201d5e",
+              "file": "public-crm.spec.ts",
+              "line": 24,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "rbac-enforcement.spec.ts",
+      "file": "rbac-enforcement.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "RBAC Enforcement",
+          "file": "rbac-enforcement.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "direct modification endpoints require proper roles",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 312,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at /home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts:11:31",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts",
+                          "column": 31,
+                          "line": 11
+                        },
+                        "snippet": "   9 |     // We can simulate an unauthorized API call (e.g. file upload or download)\n  10 |     const response = await request.post('/api/files/upload');\n> 11 |     expect(response.status()).toBe(400); // 400 or 401 depending on how the context fails.\n     |                               ^\n  12 |   });\n  13 |\n  14 |   test('non-owner cannot see owner-specific elements on settings', async ({ page }) => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts",
+                            "column": 31,
+                            "line": 11
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n   9 |     // We can simulate an unauthorized API call (e.g. file upload or download)\n  10 |     const response = await request.post('/api/files/upload');\n> 11 |     expect(response.status()).toBe(400); // 400 or 401 depending on how the context fails.\n     |                               ^\n  12 |   });\n  13 |\n  14 |   test('non-owner cannot see owner-specific elements on settings', async ({ page }) => {\n    at /home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts:11:31"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:57.846Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/rbac-enforcement-RBAC-Enfo-85a6e-points-require-proper-roles-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts",
+                        "column": 31,
+                        "line": 11
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "033df234bf6633254d2e-920d7a8e2a16e48c2d42",
+              "file": "rbac-enforcement.spec.ts",
+              "line": 4,
+              "column": 7
+            },
+            {
+              "title": "non-owner cannot see owner-specific elements on settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 147,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:57.871Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "033df234bf6633254d2e-cd3a7c8c5d572f7ba3be",
+              "file": "rbac-enforcement.spec.ts",
+              "line": 14,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "role-security-step-up.spec.ts",
+      "file": "role-security-step-up.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Role Security and Step-Up",
+          "file": "role-security-step-up.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Sensitive action fails without step-up",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 5,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: Admin user needed",
+                        "stack": "Error: Admin user needed\n    at /home/moayad/Desktop/zooma/e2e/role-security-step-up.spec.ts:11:23",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/role-security-step-up.spec.ts",
+                          "column": 23,
+                          "line": 11
+                        },
+                        "snippet": "   9 |   test.beforeAll(async () => {\n  10 |     const admin = await prisma.user.findFirst({ where: { email: 'admin@demo.zooma.local' } })\n> 11 |     if (!admin) throw new Error('Admin user needed')\n     |                       ^\n  12 |     adminUserId = admin.id\n  13 |   })\n  14 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/role-security-step-up.spec.ts",
+                            "column": 23,
+                            "line": 11
+                          },
+                          "message": "Error: Admin user needed\n\n   9 |   test.beforeAll(async () => {\n  10 |     const admin = await prisma.user.findFirst({ where: { email: 'admin@demo.zooma.local' } })\n> 11 |     if (!admin) throw new Error('Admin user needed')\n     |                       ^\n  12 |     adminUserId = admin.id\n  13 |   })\n  14 |\n    at /home/moayad/Desktop/zooma/e2e/role-security-step-up.spec.ts:11:23"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:57.926Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/role-security-step-up-Role-1fc4f-ction-fails-without-step-up-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/role-security-step-up-Role-1fc4f-ction-fails-without-step-up-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/role-security-step-up.spec.ts",
+                        "column": 23,
+                        "line": 11
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "221786ba8f3eaa1c9cce-e82147880717e25a4b4a",
+              "file": "role-security-step-up.spec.ts",
+              "line": 19,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "sales-conversion.spec.ts",
+      "file": "sales-conversion.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Sales Conversion Workflow",
+          "file": "sales-conversion.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "converts a lead into a client successfully transactionally",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: Internal tenant not found",
+                        "stack": "Error: Internal tenant not found\n    at /home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts:18:29",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts",
+                          "column": 29,
+                          "line": 18
+                        },
+                        "snippet": "  16 |     })\n  17 |     \n> 18 |     if (!zoomaTenant) throw new Error('Internal tenant not found')\n     |                             ^\n  19 |     internalTenantId = zoomaTenant.id\n  20 |     \n  21 |     const admin = await prisma.user.findFirst({"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts",
+                            "column": 29,
+                            "line": 18
+                          },
+                          "message": "Error: Internal tenant not found\n\n  16 |     })\n  17 |     \n> 18 |     if (!zoomaTenant) throw new Error('Internal tenant not found')\n     |                             ^\n  19 |     internalTenantId = zoomaTenant.id\n  20 |     \n  21 |     const admin = await prisma.user.findFirst({\n    at /home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts:18:29"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:58.078Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/sales-conversion-Sales-Con-c38e3-uccessfully-transactionally-chromium/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/sales-conversion-Sales-Con-c38e3-uccessfully-transactionally-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts",
+                        "column": 29,
+                        "line": 18
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "5b3656e2084b7d34eb02-253ae5e8de30bc28f6c9",
+              "file": "sales-conversion.spec.ts",
+              "line": 64,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "support-workflow.spec.ts",
+      "file": "support-workflow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Support Workflow",
+          "file": "support-workflow.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Support workflow isolates internal notes from clients",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "API route not implemented yet",
+                      "location": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/support-workflow.spec.ts",
+                        "line": 40,
+                        "column": 12
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 5,
+                      "status": "skipped",
+                      "duration": 192,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:58.874Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "API route not implemented yet",
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/support-workflow.spec.ts",
+                            "line": 40,
+                            "column": 12
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0d3a1d146b733881f62c-07853742d4427e154daf",
+              "file": "support-workflow.spec.ts",
+              "line": 32,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tenant-isolation.spec.ts",
+      "file": "tenant-isolation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Tenant Isolation & Security",
+          "file": "tenant-isolation.spec.ts",
+          "line": 7,
+          "column": 6,
+          "specs": [
+            {
+              "title": "unauthenticated users are redirected to login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 788,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:59.004Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7d8e83e4ff540a62ed2c-faf7690a6217fea1aa74",
+              "file": "tenant-isolation.spec.ts",
+              "line": 8,
+              "column": 7
+            },
+            {
+              "title": "direct API access without session is rejected",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 232,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at /home/moayad/Desktop/zooma/e2e/tenant-isolation.spec.ts:24:31",
+                        "location": {
+                          "file": "/home/moayad/Desktop/zooma/e2e/tenant-isolation.spec.ts",
+                          "column": 31,
+                          "line": 24
+                        },
+                        "snippet": "  22 |     \n  23 |     // Should be unauthorized or similar error\n> 24 |     expect(response.status()).toBe(400); // Bad Request for invalid token is fine\n     |                               ^\n  25 |   });\n  26 |\n  27 |   // Further tenant isolation tests require database seeding and authenticated sessions"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/moayad/Desktop/zooma/e2e/tenant-isolation.spec.ts",
+                            "column": 31,
+                            "line": 24
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  22 |     \n  23 |     // Should be unauthorized or similar error\n> 24 |     expect(response.status()).toBe(400); // Bad Request for invalid token is fine\n     |                               ^\n  25 |   });\n  26 |\n  27 |   // Further tenant isolation tests require database seeding and authenticated sessions\n    at /home/moayad/Desktop/zooma/e2e/tenant-isolation.spec.ts:24:31"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-01T15:28:59.138Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/moayad/Desktop/zooma/test-results/tenant-isolation-Tenant-Is-373c0-without-session-is-rejected-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/moayad/Desktop/zooma/e2e/tenant-isolation.spec.ts",
+                        "column": 31,
+                        "line": 24
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7d8e83e4ff540a62ed2c-a607ef7641ea0fc71a07",
+              "file": "tenant-isolation.spec.ts",
+              "line": 17,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-08-01T15:28:47.604Z",
+    "duration": 18432.239999999998,
+    "expected": 12,
+    "skipped": 1,
+    "unexpected": 11,
+    "flaky": 0
+  }
+}
