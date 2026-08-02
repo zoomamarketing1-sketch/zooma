@@ -18,7 +18,7 @@ async function checkOptimisticEdgeBlock(ip: string): Promise<boolean> {
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
   
   // CSP Rules (Strict)
