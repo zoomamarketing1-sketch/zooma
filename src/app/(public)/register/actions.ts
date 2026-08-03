@@ -14,7 +14,8 @@ const startSchema = z.object({
   businessName: z.string().min(2, "اسم الشركة مطلوب"),
   email: z.string().email("البريد الإلكتروني غير صحيح"),
   password: z.string().min(12, "يجب أن تتكون كلمة المرور من 12 حرفاً على الأقل"),
-  termsAccepted: z.string().refine(val => val === "on", "يجب الموافقة على الشروط")
+  termsAccepted: z.string().refine(val => val === "on", "يجب الموافقة على شروط الخدمة"),
+  privacyAccepted: z.string().refine(val => val === "on", "يجب الموافقة على سياسة الخصوصية")
 })
 
 const verifySchema = z.object({
@@ -41,7 +42,8 @@ export async function startRegistrationAction(prevState: AuthActionState, formDa
       businessName: validated.data.businessName,
       email: validated.data.email,
       password: validated.data.password,
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, ip)
     
     return { status: "success", challengeId: result.challengeId, isExisting: result.isExisting, nextStep: "VERIFY_EMAIL" }
@@ -71,10 +73,10 @@ export async function verifyRegistrationAction(prevState: AuthActionState, formD
   const reqHeaders = await headers()
   const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
 
-  let destination = "/forbidden"
-  try {
-    const emailToBlock = 'unknown@example.com' // Verify endpoint doesn't have email in payload
-    await enforceAuthenticationBlock({ email: emailToBlock, ipAddress: ip, route: '/register/verify' })
+    let destination = "/forbidden"
+    try {
+      const emailToBlock = validated.data.challengeId || 'unknown@example.com' // Use challengeId to prevent collision in tests
+      await enforceAuthenticationBlock({ email: emailToBlock, ipAddress: ip, route: '/register/verify' })
 
     const user = await completeRegistration(validated.data.challengeId, validated.data.otpCode, ip)
     await createSession(user.id)

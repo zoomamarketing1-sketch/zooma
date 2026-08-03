@@ -51,15 +51,23 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
     const result = await loginWithPassword(validated.data.email, validated.data.password, ip, userAgent)
     await createSession(result.userId)
     destination = await resolvePostLoginDestination(result.userId, returnTo)
-  } catch (err) {
-    const message = err instanceof Error ? err.message : ""
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
     if (message === "INVALID_CREDENTIALS" || message === "INVALID_USER") {
       return { success: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" }
     }
-    if (message.includes("BLOCKED")) {
+    if (message.includes("BLOCKED") || message.includes("AUTH_TEMPORARY_BLOCK")) {
       return { success: false, message: "تم تعليق حسابك مؤقتاً. يرجى المحاولة لاحقاً." }
     }
-    return { success: false, message: "حدث خطأ. يرجى المحاولة مرة أخرى." }
+    if (message.includes("RATE_LIMIT_PROVIDER_ERROR") || message.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /login, Operation: loginWithPassword, Error: ${message}, Timestamp: ${new Date().toISOString()}`)
+      return { success: false, message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /login, Operation: loginWithPassword, Unexpected Error, Timestamp: ${new Date().toISOString()}`, err)
+    return { success: false, message: `حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى. رمز التتبع: ${correlationId}` }
   }
 
   redirect(destination)
@@ -95,8 +103,11 @@ export async function requestMagicLink(prevState: LoginState, formData: FormData
         message: "تم تجاوز الحد المسموح به. يرجى المحاولة بعد قليل."
       }
     }
-  } catch {
-    // If rate limiter fails (e.g. Upstash not configured), continue without blocking
+  } catch (error: unknown) {
+    const correlationId = crypto.randomUUID()
+    const errMessage = error instanceof Error ? error.message : String(error)
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /login, Operation: requestMagicLink, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+    return { success: false, message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
 
   // Fetch User

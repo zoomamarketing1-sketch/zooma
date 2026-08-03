@@ -13,6 +13,7 @@ export type RegistrationInput = {
   email: string
   password: string
   termsAccepted: boolean
+  privacyAccepted: boolean
 }
 
 export async function startRegistration(input: RegistrationInput, ipAddress: string, userAgent?: string) {
@@ -50,7 +51,8 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
     businessName: input.businessName,
     email: normalizedEmail,
     passwordHash,
-    termsAccepted: input.termsAccepted
+    termsAccepted: input.termsAccepted,
+    privacyAccepted: input.privacyAccepted
   }
 
   // Encrypt payload safely (AES-256-GCM)
@@ -129,7 +131,7 @@ export async function completeRegistration(challengeId: string, otpCode: string,
     keyVersion: pendingReg.keyVersion,
     iv: pendingReg.iv,
     authTag: pendingReg.authTag
-  }) as { email: string, passwordHash: string, fullName: string, businessName: string }
+  }) as { email: string, passwordHash: string, fullName: string, businessName: string, termsAccepted: boolean, privacyAccepted: boolean }
 
   // Prevent double-execution via transaction
   const user = await db.$transaction(async (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => {
@@ -211,6 +213,41 @@ export async function completeRegistration(challengeId: string, otpCode: string,
         severity: 'INFO'
       }
     })
+
+    // Find active legal documents
+    const activeTerms = await tx.legalDocument.findFirst({
+      where: { documentType: 'TERMS_OF_SERVICE', active: true },
+      orderBy: { publishedAt: 'desc' }
+    })
+    
+    const activePrivacy = await tx.legalDocument.findFirst({
+      where: { documentType: 'PRIVACY_POLICY', active: true },
+      orderBy: { publishedAt: 'desc' }
+    })
+
+    if (!activeTerms || !activePrivacy) {
+      throw new Error('SYSTEM_CONFIGURATION_ERROR: Missing active legal documents')
+    }
+
+    if (payload.termsAccepted) {
+      await tx.legalAcceptance.create({
+        data: {
+          userId: newUser.id,
+          legalDocumentId: activeTerms.id,
+          ipHash: crypto.createHash('sha256').update(ipAddress).digest('hex'),
+        }
+      })
+    }
+
+    if (payload.privacyAccepted) {
+      await tx.legalAcceptance.create({
+        data: {
+          userId: newUser.id,
+          legalDocumentId: activePrivacy.id,
+          ipHash: crypto.createHash('sha256').update(ipAddress).digest('hex'),
+        }
+      })
+    }
 
     return newUser
   })

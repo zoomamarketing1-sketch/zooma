@@ -94,7 +94,7 @@ describe('AuthenticationBlock Enforcement on Real Services', () => {
     },
     {
       name: 'Registration start',
-      serviceFn: () => startRegistration({ email, password: 'test', fullName: 't', businessName: 'b', termsAccepted: true }, ipAddress, 'Device')
+      serviceFn: () => startRegistration({ email, password: 'test', fullName: 't', businessName: 'b', termsAccepted: true, privacyAccepted: true }, ipAddress, 'Device')
     },
     {
       name: 'Registration OTP verification',

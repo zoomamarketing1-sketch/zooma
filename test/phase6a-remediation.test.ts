@@ -43,7 +43,8 @@ describe('Phase 6A Remediation Security Tests', () => {
       password: 'StrongPassword123!',
       fullName: 'Test Concurrency',
       businessName: 'Business',
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, '127.0.0.1')
 
     const otp = getCapturedOtp(email)
@@ -58,7 +59,8 @@ describe('Phase 6A Remediation Security Tests', () => {
       password: 'StrongPassword123!',
       fullName: 'Test Concurrency',
       businessName: 'Concurrent Business',
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, '127.0.0.1')
 
     const otp = getCapturedOtp(email)!
@@ -103,7 +105,8 @@ describe('Phase 6A Remediation Security Tests', () => {
       password: 'StrongPassword123!',
       fullName: 'Test Rollback',
       businessName: 'Rollback Business',
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, '127.0.0.1')
 
     const otp = getCapturedOtp(email)!

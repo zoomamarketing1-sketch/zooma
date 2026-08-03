@@ -138,12 +138,25 @@ export default function RegisterPage() {
               {startState.status === "error" && startState.fieldErrors?.password && <p className="text-sm text-red-600">{startState.fieldErrors.password[0]}</p>}
             </div>
 
-            <div className="flex items-center gap-2">
-              <input id="termsAccepted" name="termsAccepted" type="checkbox" required className="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand" disabled={isStarting} />
-              <Label htmlFor="termsAccepted" className="text-sm font-normal">أوافق على شروط الخدمة وسياسة الخصوصية</Label>
+            <div className="flex flex-col gap-3 mt-2">
+              <div className="flex items-start gap-2">
+                <input id="termsAccepted" name="termsAccepted" type="checkbox" required className="w-4 h-4 mt-1 rounded border-gray-300 text-brand focus:ring-brand" disabled={isStarting} />
+                <Label htmlFor="termsAccepted" className="text-sm font-normal leading-tight">
+                  قرأت وأوافق على <Link href="/terms" target="_blank" className="text-brand hover:underline">شروط الخدمة</Link>
+                </Label>
+              </div>
+              {startState.status === "error" && startState.fieldErrors?.termsAccepted && <p className="text-sm text-red-600">{startState.fieldErrors.termsAccepted[0]}</p>}
+              
+              <div className="flex items-start gap-2">
+                <input id="privacyAccepted" name="privacyAccepted" type="checkbox" required className="w-4 h-4 mt-1 rounded border-gray-300 text-brand focus:ring-brand" disabled={isStarting} />
+                <Label htmlFor="privacyAccepted" className="text-sm font-normal leading-tight">
+                  قرأت وأوافق على <Link href="/privacy" target="_blank" className="text-brand hover:underline">سياسة الخصوصية</Link>
+                </Label>
+              </div>
+              {startState.status === "error" && startState.fieldErrors?.privacyAccepted && <p className="text-sm text-red-600">{startState.fieldErrors.privacyAccepted[0]}</p>}
             </div>
-            {startState.status === "error" && startState.fieldErrors?.termsAccepted && <p className="text-sm text-red-600">{startState.fieldErrors.termsAccepted[0]}</p>}
           </div>
+
 
           {startState.status === "error" && startState.message && (
             <div ref={errorRef} tabIndex={-1} className="p-4 bg-red-50 text-red-800 rounded-md flex items-center gap-2 text-sm border border-red-200">

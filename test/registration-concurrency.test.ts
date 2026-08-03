@@ -54,7 +54,8 @@ describe('Registration Concurrency Proof', () => {
       password: 'StrongPassword123!',
       fullName: 'Concurrent Test',
       businessName: 'Business Test',
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, '127.0.0.1', 'TestRunner')
     
     expect(startRes.isExisting).toBe(false)
@@ -159,7 +160,8 @@ describe('Registration Concurrency Proof', () => {
       password: 'StrongPassword123!',
       fullName: 'Rollback Test',
       businessName: 'Business Rollback',
-      termsAccepted: true
+      termsAccepted: true,
+      privacyAccepted: true
     }, '127.0.0.1', 'TestRunner')
     
     const challengeId = startRes.challengeId
