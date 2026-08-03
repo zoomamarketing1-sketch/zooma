@@ -5,7 +5,6 @@ import { hashPassword, validatePasswordPolicy } from './password-service'
 import { enforceAuthenticationBlock } from './authentication-attempt-service'
 
 import { ChallengePurpose } from '@prisma/client'
-import { ChallengePurpose } from '@prisma/client'
 import { encryptOutboxPayload } from '@/lib/security/outbox-encryption'
 
 export async function requestPasswordReset(email: string, ipAddress?: string, userAgent?: string) {
