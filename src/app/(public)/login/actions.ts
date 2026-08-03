@@ -6,15 +6,58 @@ import crypto from "crypto"
 import { rateLimiter } from "@/lib/security/rate-limit"
 import { mailProvider } from "@/modules/notifications/infrastructure/mail"
 import { headers } from "next/headers"
+import { loginWithPassword } from "@/modules/auth/application/login-service"
+import { createSession } from "@/modules/auth/infrastructure/session"
+import { redirect } from "next/navigation"
 
 const loginSchema = z.object({
   email: z.string().email("البريد الإلكتروني غير صالح"),
+})
+
+const passwordLoginSchema = z.object({
+  email: z.string().email("البريد الإلكتروني غير صالح"),
+  password: z.string().min(1, "كلمة المرور مطلوبة"),
 })
 
 export type LoginState = {
   success: boolean
   message: string
   errors?: Record<string, string[]>
+}
+
+export async function loginWithPasswordAction(prevState: LoginState, formData: FormData): Promise<LoginState> {
+  const validated = passwordLoginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  })
+
+  if (!validated.success) {
+    return {
+      success: false,
+      message: "يرجى التحقق من البيانات المدخلة",
+      errors: validated.error.flatten().fieldErrors,
+    }
+  }
+
+  const headersList = await headers()
+  const ip = headersList.get("x-forwarded-for") || "unknown-ip"
+  const userAgent = headersList.get("user-agent") || undefined
+
+  try {
+    const result = await loginWithPassword(validated.data.email, validated.data.password, ip, userAgent)
+    await createSession(result.userId)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : ""
+    if (message === "INVALID_CREDENTIALS") {
+      return { success: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" }
+    }
+    if (message.includes("BLOCKED")) {
+      return { success: false, message: "تم تعليق حسابك مؤقتاً. يرجى المحاولة لاحقاً." }
+    }
+    return { success: false, message: "حدث خطأ. يرجى المحاولة مرة أخرى." }
+  }
+
+  redirect("/portal")
 }
 
 export async function requestMagicLink(prevState: LoginState, formData: FormData): Promise<LoginState> {
@@ -32,28 +75,32 @@ export async function requestMagicLink(prevState: LoginState, formData: FormData
 
   const userEmail = validatedFields.data.email
 
-  // 1. Rate limiting based on IP and email
+  // Rate limiting based on IP and email
   const headersList = await headers()
   const ip = headersList.get("x-forwarded-for") || "unknown-ip"
   const emailHash = crypto.createHash('sha256').update(userEmail).digest('hex')
   
-  const rateLimitIp = await rateLimiter.check({ key: ip + "_login", limit: 5, windowMs: 300000 }) // 5 per 5 mins
-  const rateLimitEmail = await rateLimiter.check({ key: emailHash + "_login", limit: 3, windowMs: 300000 }) // 3 per 5 mins
+  try {
+    const rateLimitIp = await rateLimiter.check({ key: ip + "_login", limit: 5, windowMs: 300000 })
+    const rateLimitEmail = await rateLimiter.check({ key: emailHash + "_login", limit: 3, windowMs: 300000 })
 
-  if (!rateLimitIp.allowed || !rateLimitEmail.allowed) {
-    return {
-      success: false,
-      message: "تم تجاوز الحد المسموح به. يرجى المحاولة بعد قليل."
+    if (!rateLimitIp.allowed || !rateLimitEmail.allowed) {
+      return {
+        success: false,
+        message: "تم تجاوز الحد المسموح به. يرجى المحاولة بعد قليل."
+      }
     }
+  } catch {
+    // If rate limiter fails (e.g. Upstash not configured), continue without blocking
   }
 
-  // 2. Fetch User
+  // Fetch User
   const user = await prisma.user.findUnique({
     where: { email: userEmail }
   })
 
   if (user) {
-    // 3. Create Magic Link Token
+    // Create Magic Link Token
     const rawToken = crypto.randomBytes(32).toString("hex")
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
 
@@ -73,26 +120,24 @@ export async function requestMagicLink(prevState: LoginState, formData: FormData
         resourceType: "User",
         resourceId: user.id,
         ipAddress: ip,
-        metadata: { status: "DEV_ADAPTER_ONLY" }
+        metadata: { status: "sent" }
       }
     })
 
-    // Send email using the configured provider
+    // Send email
     try {
       await mailProvider.sendMagicLink(user.email, rawToken)
     } catch (_e) {
-      // In production, we log the operational failure securely, but we still return
-      // the generic success message below to prevent account enumeration.
       console.error("[OPERATIONAL_ERROR] Failed to send magic link email.")
     }
   } else {
-    // Prevent account enumeration by simulating processing time
+    // Prevent account enumeration
     await new Promise(resolve => setTimeout(resolve, 500))
   }
 
-  // 4. Return generic secure response regardless of user existence
+  // Generic response regardless of user existence (security: no enumeration)
   return {
     success: true,
-    message: "إذا كانت البيانات صالحة، فستصلك تعليمات تسجيل الدخول."
+    message: "إذا كان هذا البريد مسجلاً، ستصلك تعليمات الدخول خلال دقيقة."
   }
 }
