@@ -3,6 +3,8 @@ import Link from "next/link"
 import { Palette, Globe, LayoutGrid, ArrowUpLeft } from "lucide-react"
 import { prisma } from "@/lib/db/prisma"
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: "أعمالنا | ZOOMA",
   description: "اطلع على نماذج مواقع وتصاميم عملائنا المنفذة بواسطة زوما.",
