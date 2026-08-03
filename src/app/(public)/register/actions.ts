@@ -50,7 +50,14 @@ export async function startRegistrationAction(prevState: AuthActionState, formDa
     if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
       return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
     }
-    console.error(error); return { status: "error", message: "حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل." }
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /register, Operation: startRegistration, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /register, Operation: startRegistration, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
+    return { status: "error", message: `حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل. رمز التتبع: ${correlationId}` }
   }
 }
 
@@ -77,7 +84,17 @@ export async function verifyRegistrationAction(prevState: AuthActionState, formD
     if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
       return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
     }
-    return { status: "error", message: "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /register/verify, Operation: verifyRegistration, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    if (errMessage.includes("INVALID_OTP") || errMessage.includes("PENDING_REGISTRATION_NOT_FOUND_OR_EXPIRED")) {
+      return { status: "error", message: "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /register/verify, Operation: verifyRegistration, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
+    return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
   
   redirect(destination)

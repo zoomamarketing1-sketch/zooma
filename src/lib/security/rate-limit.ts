@@ -109,4 +109,13 @@ export function createRateLimiter(): RateLimiter {
   throw new Error('CONFIGURATION_ERROR: No valid rate limiter could be configured.')
 }
 
-export const rateLimiter: RateLimiter = createRateLimiter()
+let instance: RateLimiter | null = null
+
+export const rateLimiter: RateLimiter = {
+  async check(context: RateLimitContext) {
+    if (!instance) {
+      instance = createRateLimiter()
+    }
+    return instance.check(context)
+  }
+}

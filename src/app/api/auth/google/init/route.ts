@@ -3,13 +3,13 @@ import { validateReturnTo } from '@/lib/security/safe-return-to'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
 
 export async function GET(request: NextRequest) {
   const returnTo = request.nextUrl.searchParams.get('returnTo')
   const safeReturnTo = validateReturnTo(returnTo)
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
-  const redirectUri = `${baseUrl}/api/auth/google/callback`
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${process.env.NEXT_PUBLIC_APP_URL || 'https://zooma-one.vercel.app'}/api/auth/google/callback`
 
   try {
     const { url } = await generateGoogleAuthUrl({

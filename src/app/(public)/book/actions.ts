@@ -33,9 +33,19 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
   // 3. Rate limiting
   const headersList = await headers()
   const ip = headersList.get("x-forwarded-for") || "unknown-ip"
-  const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 }) // 5 requests per hour
-  if (!rateLimitResult.allowed) {
-    return { success: false, message: "لقد تجاوزت الحد المسموح به من الطلبات. يرجى المحاولة لاحقاً." }
+  try {
+    const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 }) // 5 requests per hour
+    if (!rateLimitResult.allowed) {
+      return { success: false, message: "لقد تجاوزت الحد المسموح به من الطلبات. يرجى المحاولة لاحقاً." }
+    }
+  } catch (error: unknown) {
+    const errMessage = error instanceof Error ? error.message : String(error)
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /book, Operation: submitBooking, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { success: false, message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    throw error
   }
 
   const validatedFields = bookingSchema.safeParse(rawData)
@@ -61,43 +71,60 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
       })
     }
 
-    // Persist real lead
-    const newLead = await prisma.lead.create({
-      data: {
-        tenantId: zoomaTenant.id,
-        firstName: validatedFields.data.name,
-        lastName: "",
-        email: validatedFields.data.email,
-        phone: validatedFields.data.phone,
-        companyName: validatedFields.data.businessName,
-        status: "NEW",
-        source: "PUBLIC_BOOKING_FORM",
-        notes: `Category: ${validatedFields.data.category}\nChallenge: ${validatedFields.data.challenge}`
-      }
-    })
+    // Persist real lead, audit event, and outbox event in a single transaction
+    await prisma.$transaction(async (tx) => {
+      const newLead = await tx.lead.create({
+        data: {
+          tenantId: zoomaTenant.id,
+          firstName: validatedFields.data.name,
+          lastName: "",
+          email: validatedFields.data.email,
+          phone: validatedFields.data.phone,
+          companyName: validatedFields.data.businessName,
+          status: "NEW",
+          source: "PUBLIC_BOOKING_FORM",
+          notes: `Category: ${validatedFields.data.category}\nChallenge: ${validatedFields.data.challenge}`
+        }
+      })
 
-    // Log audit event
-    await prisma.auditEvent.create({
-      data: {
-        eventType: "LEAD_CREATED",
-        actorUserId: null, // Public action
-        tenantId: zoomaTenant.id,
-        resourceType: "Lead",
-        resourceId: newLead.id,
-        ipAddress: ip,
-        metadata: { source: "PUBLIC_BOOKING_FORM", email: validatedFields.data.email }
-      }
+      // Log audit event
+      await tx.auditEvent.create({
+        data: {
+          eventType: "LEAD_CREATED",
+          actorUserId: null, // Public action
+          tenantId: zoomaTenant.id,
+          resourceType: "Lead",
+          resourceId: newLead.id,
+          ipAddress: ip,
+          metadata: { source: "PUBLIC_BOOKING_FORM", email: validatedFields.data.email }
+        }
+      })
+
+      // Create OutboxEvent to send email to admin or user later
+      await tx.outboxEvent.create({
+        data: {
+          eventType: "SEND_EMAIL",
+          aggregateId: newLead.id,
+          payload: {
+            to: "hello@zooma.local", // Internal notification email
+            subject: `طلب استشارة جديد من ${validatedFields.data.name}`,
+            text: `تفاصيل الطلب:\nالاسم: ${validatedFields.data.name}\nالبريد: ${validatedFields.data.email}\nرقم الهاتف: ${validatedFields.data.phone}\nالشركة: ${validatedFields.data.businessName}\nالتصنيف: ${validatedFields.data.category}\n\nالتحدي/الهدف:\n${validatedFields.data.challenge}`
+          },
+          status: "PENDING"
+        }
+      })
     })
 
     return {
       success: true,
       message: "تم استلام طلبك بنجاح. سنتواصل معك قريباً لتحديد موعد المكالمة."
     }
-  } catch (error) {
-    console.error("Booking Form Error:", error)
+  } catch (error: unknown) {
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /book, Operation: submitBooking, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
     return {
       success: false,
-      message: "حدث خطأ أثناء معالجة الطلب. يرجى المحاولة لاحقاً."
+      message: `حدث خطأ أثناء معالجة الطلب. رمز التتبع: ${correlationId}`
     }
   }
 }

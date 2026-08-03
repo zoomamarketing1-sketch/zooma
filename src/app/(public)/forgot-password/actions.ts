@@ -38,7 +38,14 @@ export async function requestResetAction(prevState: AuthActionState, formData: F
     if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
       return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
     }
-    return { status: "error", message: "حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل." }
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: requestResetAction, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: requestResetAction, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
+    return { status: "error", message: `حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل. رمز التتبع: ${correlationId}` }
   }
 }
 
@@ -56,7 +63,21 @@ export async function verifyResetAction(prevState: AuthActionState, formData: Fo
     const result = await verifyResetOtp(validated.data.challengeId, validated.data.otpCode, ip)
     return { status: "success", challengeId: result.challengeId, resetGrantToken: result.resetGrantToken, nextStep: "RESET_PASSWORD" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    const errMessage = error instanceof Error ? error.message : String(error)
+    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
+      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
+    }
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: verifyResetAction, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    if (errMessage.includes("INVALID_OTP") || errMessage.includes("CHALLENGE_NOT_FOUND_OR_EXPIRED")) {
+      return { status: "error", message: "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: verifyResetAction, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
+    return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
 }
 
@@ -74,6 +95,20 @@ export async function executeResetAction(prevState: AuthActionState, formData: F
     await executePasswordReset(validated.data.challengeId, validated.data.resetGrantToken, validated.data.password, ip)
     return { status: "success", nextStep: "COMPLETE" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "حدث خطأ أثناء إعادة تعيين كلمة المرور" }
+    const errMessage = error instanceof Error ? error.message : String(error)
+    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
+      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
+    }
+    if (errMessage.includes("RATE_LIMIT_PROVIDER_ERROR") || errMessage.includes("PRODUCTION_CONFIGURATION_ERROR")) {
+      const correlationId = crypto.randomUUID()
+      console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: executeResetAction, Error: ${errMessage}, Timestamp: ${new Date().toISOString()}`)
+      return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
+    }
+    if (errMessage.includes("INVALID_GRANT_TOKEN")) {
+      return { status: "error", message: "رمز الصلاحية غير صحيح أو منتهي" }
+    }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Server Diagnostic] [CorrelationID: ${correlationId}] Route: /forgot-password, Operation: executeResetAction, Unexpected Error, Timestamp: ${new Date().toISOString()}`, error)
+    return { status: "error", message: `حدث خطأ أثناء إعادة تعيين كلمة المرور. رمز التتبع: ${correlationId}` }
   }
 }
