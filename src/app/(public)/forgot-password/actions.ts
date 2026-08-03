@@ -32,9 +32,13 @@ export async function requestResetAction(prevState: AuthActionState, formData: F
 
   try {
     const result = await requestPasswordReset(validated.data.email, ip)
-    return { status: "success", challengeId: result.challengeId, message: result.message, nextStep: "VERIFY_EMAIL" }
+    return { status: "success", challengeId: result.challengeId, message: "إذا كان البريد الإلكتروني مسجلاً لدينا، فسنرسل إليه تعليمات إعادة تعيين كلمة المرور.", nextStep: "VERIFY_EMAIL" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "حدث خطأ غير متوقع" }
+    const errMessage = error instanceof Error ? error.message : ""
+    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
+      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
+    }
+    return { status: "error", message: "حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل." }
   }
 }
 

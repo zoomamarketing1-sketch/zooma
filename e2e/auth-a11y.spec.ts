@@ -12,7 +12,7 @@ test.describe('Login Form Accessibility & Functionality', () => {
     await expect(emailInput).not.toHaveAttribute('aria-invalid', 'true');
 
     // Submit button exists
-    const submitBtn = page.getByRole('button', { name: /إرسال رابط الدخول/i });
+    const submitBtn = page.getByRole('button', { name: /تسجيل الدخول/i });
     await expect(submitBtn).toBeVisible();
   });
 
@@ -46,9 +46,17 @@ test.describe('Login Form Accessibility & Functionality', () => {
     await page.getByLabel(/البريد الإلكتروني/i).focus();
     await expect(page.getByLabel(/البريد الإلكتروني/i)).toBeFocused();
 
+    // Tab to forgot password link
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: /نسيت كلمة المرور/i })).toBeFocused();
+
+    // Tab to password input
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel(/كلمة المرور/i)).toBeFocused();
+
     // Tab to submit button
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: /إرسال رابط الدخول/i })).toBeFocused();
+    await expect(page.getByRole('button', { name: /تسجيل الدخول/i })).toBeFocused();
 
     // Press enter on submit button (with empty field, should trigger validation focus back to email)
     await page.keyboard.press('Enter');

@@ -1,6 +1,6 @@
 import { describe, it, expect, } from 'vitest'
 import { NextRequest } from 'next/server'
-import { middleware } from '../src/middleware'
+import { proxy } from '../src/proxy'
 
 describe('Route Security', () => {
   it('Unauthenticated portal access is redirected', async () => {
@@ -8,7 +8,7 @@ describe('Route Security', () => {
     const req = new NextRequest('http://localhost:3000/portal')
     
     // The middleware checks for 'zooma_session' cookie
-    const res = await middleware(req)
+    const res = await proxy(req)
     
     // Should be a redirect (status 307)
     expect(res?.status).toBe(307)
@@ -19,7 +19,7 @@ describe('Route Security', () => {
     // Accessing public page /
     const req = new NextRequest('http://localhost:3000/')
     
-    const res = await middleware(req)
+    const res = await proxy(req)
     
     if (res) {
       expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'self'")

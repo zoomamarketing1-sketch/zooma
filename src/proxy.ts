@@ -66,7 +66,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const isProtectedPath = pathname.startsWith('/portal') || pathname.startsWith('/admin') || pathname.startsWith('/sales')
+  const isProtectedPath = pathname.startsWith('/portal') || pathname.startsWith('/admin') || pathname.startsWith('/sales') || pathname.startsWith('/staff')
   
   if (isProtectedPath && !hasSession) {
     const redirectRes = NextResponse.redirect(new URL('/login', request.url))

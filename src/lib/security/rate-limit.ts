@@ -39,18 +39,24 @@ export class InMemoryRateLimiter implements RateLimiter {
 }
 
 export class UpstashRateLimiter implements RateLimiter {
-  private redis: Redis
+  private _redis: Redis | null = null
   private pepper: string
 
   constructor() {
-    if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-      throw new Error('PRODUCTION_CONFIGURATION_ERROR: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required.')
-    }
-    this.redis = new Redis({
-      url: process.env.UPSTASH_REDIS_REST_URL,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN,
-    })
     this.pepper = process.env.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+  }
+
+  private get redis(): Redis {
+    if (!this._redis) {
+      if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_URL === 'REPLACE_WITH_UPSTASH_REST_URL') {
+        throw new Error('PRODUCTION_CONFIGURATION_ERROR: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required and must be valid.')
+      }
+      this._redis = new Redis({
+        url: process.env.UPSTASH_REDIS_REST_URL,
+        token: process.env.UPSTASH_REDIS_REST_TOKEN,
+      })
+    }
+    return this._redis
   }
 
   private hashKey(key: string): string {

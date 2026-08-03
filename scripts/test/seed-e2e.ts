@@ -65,6 +65,20 @@ async function main() {
     ]
   });
 
+  const { hashPassword } = await import('@/modules/auth/application/password-service');
+  const hashed = await hashPassword('Password123!');
+  
+  const employeeRole = await prisma.role.findFirst({ where: { name: 'EMPLOYEE' } });
+  const designerRole = await prisma.role.findFirst({ where: { name: 'DESIGNER' } });
+
+  if (employeeRole && designerRole) {
+    const employeeUser = await prisma.user.create({ data: { email: `employee1@zooma.local`, name: 'Employee 1', passwordCredential: { create: { passwordHash: hashed } } } });
+    const designerUser = await prisma.user.create({ data: { email: `designer1@zooma.local`, name: 'Designer 1', passwordCredential: { create: { passwordHash: hashed } } } });
+    
+    await prisma.membership.create({ data: { userId: employeeUser.id, tenantId: zoomaTenant.id, active: true, roles: { create: { roleId: employeeRole.id } } } });
+    await prisma.membership.create({ data: { userId: designerUser.id, tenantId: zoomaTenant.id, active: true, roles: { create: { roleId: designerRole.id } } } });
+  }
+
   // CRM Data
   await prisma.lead.create({ data: { tenantId: zoomaTenant.id, firstName: 'Acme', lastName: 'Corp Lead', email: `lead_${runId}@acme.com`, phone: '+966500000001', status: 'NEW', companyName: 'Acme Corp' } });
   await prisma.lead.create({ data: { tenantId: zoomaTenant.id, firstName: 'Stark', lastName: 'Industries', email: `stark_${runId}@stark.com`, status: 'QUALIFIED', companyName: 'Stark Industries' } });
@@ -91,6 +105,19 @@ async function main() {
   await prisma.membership.create({ data: { userId: ownerB.id, tenantId: clientBTenant.id, roles: { create: { roleId: ownerRole.id } } } });
   await prisma.membership.create({ data: { userId: memberB.id, tenantId: clientBTenant.id, roles: { create: { roleId: memberRole.id } } } });
 
+  // Ensure static owner_a exists for tests
+  const staticOwner = await prisma.user.create({
+    data: { email: `owner_a@clienta.zooma.local`, name: 'Owner A Static', passwordCredential: { create: { passwordHash: hashed } } }
+  });
+  await prisma.membership.create({ data: { userId: staticOwner.id, tenantId: clientATenant.id, active: true, roles: { create: { roleId: ownerRole.id } } } });
+
+  // Ensure ownerA has Password123! for tests that assume it
+  await prisma.passwordCredential.upsert({
+    where: { userId: ownerA.id },
+    update: { passwordHash: hashed },
+    create: { userId: ownerA.id, passwordHash: hashed }
+  });
+
   for (const clientTenant of [clientATenant, clientBTenant]) {
     const ownerUser = clientTenant.id === clientATenant.id ? ownerA : ownerB;
     const idx = clientTenant.id === clientATenant.id ? 1 : 2;
@@ -106,9 +133,9 @@ async function main() {
 
     await prisma.task.createMany({
       data: [
-        { projectId: activeProject.id, title: 'Demo Task TODO', status: 'TODO' },
-        { projectId: activeProject.id, title: 'Demo Task IN_PROGRESS', status: 'IN_PROGRESS' },
-        { projectId: activeProject.id, title: 'Demo Task DONE', status: 'DONE' }
+        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task TODO', status: 'TODO' },
+        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task IN_PROGRESS', status: 'IN_PROGRESS' },
+        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task DONE', status: 'DONE' }
       ]
     });
 

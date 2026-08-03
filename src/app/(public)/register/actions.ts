@@ -5,6 +5,7 @@ import { headers } from "next/headers"
 import { z } from "zod"
 import { createSession } from "@/modules/auth/infrastructure/session"
 import { enforceAuthenticationBlock } from "@/modules/auth/application/authentication-attempt-service"
+import { resolvePostLoginDestination } from "@/modules/auth/application/post-login-redirect"
 import { redirect } from "next/navigation"
 import type { AuthActionState } from "@/modules/auth/application/auth-action-state"
 
@@ -25,7 +26,7 @@ export async function startRegistrationAction(prevState: AuthActionState, formDa
   const rawData = Object.fromEntries(formData.entries())
   const validated = startSchema.safeParse(rawData)
   if (!validated.success) {
-    return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
+    console.error("VALIDATION ERROR:", validated.error); return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
   }
 
   const reqHeaders = await headers()
@@ -45,7 +46,11 @@ export async function startRegistrationAction(prevState: AuthActionState, formDa
     
     return { status: "success", challengeId: result.challengeId, isExisting: result.isExisting, nextStep: "VERIFY_EMAIL" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "حدث خطأ غير متوقع" }
+    const errMessage = error instanceof Error ? error.message : ""
+    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
+      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
+    }
+    console.error(error); return { status: "error", message: "حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل." }
   }
 }
 
@@ -59,16 +64,21 @@ export async function verifyRegistrationAction(prevState: AuthActionState, formD
   const reqHeaders = await headers()
   const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
 
+  let destination = "/forbidden"
   try {
     const emailToBlock = 'unknown@example.com' // Verify endpoint doesn't have email in payload
     await enforceAuthenticationBlock({ email: emailToBlock, ipAddress: ip, route: '/register/verify' })
 
     const user = await completeRegistration(validated.data.challengeId, validated.data.otpCode, ip)
     await createSession(user.id)
-    // Session is created, now we redirect
+    destination = await resolvePostLoginDestination(user.id)
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    const errMessage = error instanceof Error ? error.message : ""
+    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
+      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
+    }
+    return { status: "error", message: "رمز التحقق غير صحيح أو منتهي الصلاحية" }
   }
   
-  redirect("/portal")
+  redirect(destination)
 }

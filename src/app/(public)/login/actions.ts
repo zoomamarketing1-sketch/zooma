@@ -8,6 +8,7 @@ import { mailProvider } from "@/modules/notifications/infrastructure/mail"
 import { headers } from "next/headers"
 import { loginWithPassword } from "@/modules/auth/application/login-service"
 import { createSession } from "@/modules/auth/infrastructure/session"
+import { resolvePostLoginDestination } from "@/modules/auth/application/post-login-redirect"
 import { redirect } from "next/navigation"
 
 const loginSchema = z.object({
@@ -43,12 +44,16 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
   const ip = headersList.get("x-forwarded-for") || "unknown-ip"
   const userAgent = headersList.get("user-agent") || undefined
 
+  const returnTo = formData.get("returnTo") as string | null
+
+  let destination = "/forbidden"
   try {
     const result = await loginWithPassword(validated.data.email, validated.data.password, ip, userAgent)
     await createSession(result.userId)
+    destination = await resolvePostLoginDestination(result.userId, returnTo)
   } catch (err) {
     const message = err instanceof Error ? err.message : ""
-    if (message === "INVALID_CREDENTIALS") {
+    if (message === "INVALID_CREDENTIALS" || message === "INVALID_USER") {
       return { success: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" }
     }
     if (message.includes("BLOCKED")) {
@@ -57,7 +62,7 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
     return { success: false, message: "حدث خطأ. يرجى المحاولة مرة أخرى." }
   }
 
-  redirect("/portal")
+  redirect(destination)
 }
 
 export async function requestMagicLink(prevState: LoginState, formData: FormData): Promise<LoginState> {

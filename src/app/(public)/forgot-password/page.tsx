@@ -101,6 +101,11 @@ export default function ForgotPasswordPage() {
             <p className="mt-2 text-center text-sm text-secondary">
               أدخل الرمز المكون من 6 أرقام المرسل إلى بريدك الإلكتروني.
             </p>
+            {reqState.message && (
+              <p className="mt-4 text-center text-sm font-medium text-green-700 bg-green-50 p-3 rounded-md border border-green-200">
+                {reqState.message}
+              </p>
+            )}
           </div>
 
           <form className="mt-8 space-y-6" action={verAction}>

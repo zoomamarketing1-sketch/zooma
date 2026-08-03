@@ -19,25 +19,22 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
 
   const user = await prisma.user.findUnique({ where: { email: emailLower } })
   
-  // We still create the challenge even if the user doesn't exist to resist timing/enumeration attacks
+  if (!user) {
+    // Dummy hash for timing consistency against enumeration
+    await hashPassword('dummy_for_timing_consistency')
+    return { success: true, challengeId: 'dummy', message: 'If the email exists, instructions will be sent.' }
+  }
+
   const { challengeId, plainOtp } = await createChallenge(
     ChallengePurpose.PASSWORD_RESET,
     emailHash,
-    user?.id,
+    user.id,
     undefined,
     { ipAddress, userAgent }
   )
 
-  if (user) {
-    await getMailProvider().sendOtp(email, plainOtp)
-  } else {
-    // To maintain timing consistency without a full thread sleep, we do a dummy password hash
-    // which takes roughly the same time as sending an email in a background task (or standard argon2 time)
-    await hashPassword('dummy_for_timing_consistency')
-  }
+  await getMailProvider().sendOtp(email, plainOtp)
 
-  // Always return a generic success and the challengeId so the client can attempt OTP verification
-  // The challenge exists regardless of whether the user exists, preventing enumeration.
   return { success: true, challengeId, message: 'If the email exists, instructions will be sent.' }
 }
 

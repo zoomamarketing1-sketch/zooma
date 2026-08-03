@@ -26,7 +26,20 @@ async function main() {
     'conversation.read.assigned', 'conversation.reply.client',
     'client.intelligence.read', 'client.intelligence.refresh', 'client.intelligence.export',
     'export.request.client', 'export.request.admin', 'export.read.own', 'export.read.all', 'export.cancel', 'export.process',
-    'package.read', 'package.create', 'package.version.publish', 'package.archive', 'package.assign', 'package.override', 'package.usage.read', 'package.usage.adjust'
+    'package.read', 'package.create', 'package.version.publish', 'package.archive', 'package.assign', 'package.override', 'package.usage.read', 'package.usage.adjust',
+    'portfolio.read', 'portfolio.create', 'portfolio.update', 'portfolio.publish', 'portfolio.delete',
+    // Phase 7B - Staff
+    'staff.workspace.read', 'staff.tasks.read_assigned', 'staff.tasks.update_assigned', 'staff.projects.read_assigned', 'staff.files.read_assigned', 'staff.conversations.read_assigned', 'staff.conversations.reply_assigned', 'staff.deadlines.read',
+    // Phase 7B - Design
+    'design.workspace.read', 'design.projects.read_assigned', 'design.briefs.read_assigned', 'design.briefs.update_assigned', 'design.deliverables.create', 'design.deliverables.update_own', 'design.deliverables.submit_internal', 'design.revisions.read_assigned', 'design.revisions.resolve_assigned', 'design.files.upload', 'design.files.read_assigned', 'design.feedback.read_assigned',
+    // Phase 7B - Internal Review
+    'design.review.read', 'design.review.approve_internal', 'design.review.request_changes', 'design.deliverables.publish_to_client',
+    // Phase 7B - Project Managers
+    'delivery.assign', 'delivery.reassign', 'delivery.deadlines.manage', 'delivery.tasks.manage', 'delivery.briefs.manage', 'delivery.revisions.manage', 'delivery.capacity.read',
+    // Phase 7B - Clients
+    'client.deliverables.read', 'client.deliverables.download', 'client.feedback.create', 'client.revisions.request', 'client.approvals.respond',
+    // Legacy mapping (keep just in case)
+    'tasks.read_assigned', 'tasks.update_assigned', 'projects.read_assigned', 'files.read_assigned'
   ];
 
   for (const name of permissionNames) {
@@ -44,8 +57,12 @@ async function main() {
 
   // 2. Upsert Canonical Roles
   const roles = [
-    { name: 'CLIENT_OWNER', description: 'Client Owner', perms: [] },
-    { name: 'CLIENT_MEMBER', description: 'Client Member', perms: [] },
+    { name: 'CLIENT_OWNER', description: 'Client Owner', perms: [
+      'client.deliverables.read', 'client.deliverables.download', 'client.feedback.create', 'client.revisions.request', 'client.approvals.respond'
+    ] },
+    { name: 'CLIENT_MEMBER', description: 'Client Member', perms: [
+      'client.deliverables.read', 'client.deliverables.download', 'client.feedback.create', 'client.revisions.request', 'client.approvals.respond'
+    ] },
     { 
       name: 'SUPER_ADMIN', 
       description: 'Super Admin',
@@ -62,7 +79,10 @@ async function main() {
         'admin.content.read', 'admin.content.update', 'admin.content.assign',
         'admin.approvals.read', 'admin.approvals.manage',
         'admin.support.read', 'admin.support.reply', 'admin.support.assign', 'admin.support.change_status',
-        'admin.reports.read', 'admin.reports.export'
+        'admin.reports.read', 'admin.reports.export',
+        // Phase 7B PM & Reviewer permissions
+        'delivery.assign', 'delivery.reassign', 'delivery.deadlines.manage', 'delivery.tasks.manage', 'delivery.briefs.manage', 'delivery.revisions.manage', 'delivery.capacity.read',
+        'design.review.read', 'design.review.approve_internal', 'design.review.request_changes', 'design.deliverables.publish_to_client'
       ]
     },
     { 
@@ -84,6 +104,20 @@ async function main() {
         'admin.clients.read',
         'admin.websites.read',
         'admin.support.read', 'admin.support.reply', 'admin.support.change_status'
+      ]
+    },
+    {
+      name: 'DESIGNER',
+      description: 'Designer',
+      perms: [
+        'design.workspace.read', 'design.projects.read_assigned', 'design.briefs.read_assigned', 'design.briefs.update_assigned', 'design.deliverables.create', 'design.deliverables.update_own', 'design.deliverables.submit_internal', 'design.revisions.read_assigned', 'design.revisions.resolve_assigned', 'design.files.upload', 'design.files.read_assigned', 'design.feedback.read_assigned', 'conversation.read.assigned', 'staff.workspace.read'
+      ]
+    },
+    {
+      name: 'EMPLOYEE',
+      description: 'Employee',
+      perms: [
+        'staff.workspace.read', 'staff.tasks.read_assigned', 'staff.tasks.update_assigned', 'staff.projects.read_assigned', 'staff.files.read_assigned', 'staff.conversations.read_assigned', 'staff.conversations.reply_assigned', 'staff.deadlines.read', 'conversation.read.assigned', 'tasks.read_assigned', 'tasks.update_assigned', 'projects.read_assigned', 'files.read_assigned'
       ]
     }
   ];
