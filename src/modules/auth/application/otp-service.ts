@@ -42,9 +42,9 @@ export function generateChallengeId(): string {
   return crypto.randomBytes(24).toString('base64url')
 }
 
-export async function checkRateLimit(emailHash: string, purpose: ChallengePurpose): Promise<boolean> {
+export async function checkRateLimit(emailHash: string, purpose: ChallengePurpose, tx: any = prisma): Promise<boolean> {
   const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000)
-  const recentChallenges = await prisma.securityChallenge.count({
+  const recentChallenges = await tx.securityChallenge.count({
     where: {
       emailHash,
       purpose,
@@ -59,11 +59,12 @@ export async function createChallenge(
   emailHash: string,
   userId?: string,
   idempotencyKey?: string,
-  riskContext?: unknown
+  riskContext?: unknown,
+  tx: any = prisma
 ): Promise<CreateChallengeResult> {
   
   if (idempotencyKey) {
-    const existing = await prisma.securityChallenge.findUnique({ where: { idempotencyKey } })
+    const existing = await tx.securityChallenge.findUnique({ where: { idempotencyKey } })
     if (existing && existing.purpose === purpose && !existing.consumedAt && !existing.revokedAt) {
       if (existing.expiresAt > new Date()) {
         // Warning: this doesn't return the plainOTP because we don't store it. 
@@ -75,13 +76,13 @@ export async function createChallenge(
   }
 
   // Enforce rate limits
-  const isAllowed = await checkRateLimit(emailHash, purpose)
+  const isAllowed = await checkRateLimit(emailHash, purpose, tx)
   if (!isAllowed) {
     throw new Error('RATE_LIMIT_EXCEEDED: Too many OTP requests for this email.')
   }
 
   // Revoke previous active challenges for this email and purpose
-  await prisma.securityChallenge.updateMany({
+  await tx.securityChallenge.updateMany({
     where: {
       emailHash,
       purpose,
@@ -101,7 +102,7 @@ export async function createChallenge(
   const expiresAt = new Date(now + OTP_TTL_MINUTES * 60 * 1000)
   const resendAvailableAt = new Date(now + OTP_COOLDOWN_SECONDS * 1000)
 
-  await prisma.securityChallenge.create({
+  await tx.securityChallenge.create({
     data: {
       id: challengeId,
       purpose,

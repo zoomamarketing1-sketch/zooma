@@ -5,7 +5,8 @@ import { hashPassword, validatePasswordPolicy } from './password-service'
 import { enforceAuthenticationBlock } from './authentication-attempt-service'
 
 import { ChallengePurpose } from '@prisma/client'
-import { getMailProvider } from '@/modules/notifications/infrastructure/mail'
+import { ChallengePurpose } from '@prisma/client'
+import { encryptOutboxPayload } from '@/lib/security/outbox-encryption'
 
 export async function requestPasswordReset(email: string, ipAddress?: string, userAgent?: string) {
   const emailLower = email.toLowerCase().trim()
@@ -22,18 +23,43 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
   if (!user) {
     // Dummy hash for timing consistency against enumeration
     await hashPassword('dummy_for_timing_consistency')
-    return { success: true, challengeId: 'dummy', message: 'If the email exists, instructions will be sent.' }
+    return { success: true, challengeId: crypto.randomUUID(), message: 'If the email exists, instructions will be sent.' }
   }
 
-  const { challengeId, plainOtp } = await createChallenge(
-    ChallengePurpose.PASSWORD_RESET,
-    emailHash,
-    user.id,
-    undefined,
-    { ipAddress, userAgent }
-  )
+  const { challengeId } = await prisma.$transaction(async (tx) => {
+    const { challengeId, plainOtp } = await createChallenge(
+      ChallengePurpose.PASSWORD_RESET,
+      emailHash,
+      user.id,
+      undefined,
+      { ipAddress, userAgent },
+      tx
+    )
 
-  await getMailProvider().sendOtp(email, plainOtp)
+    const encryptedPayload = encryptOutboxPayload({
+      to: email,
+      subject: 'Reset your password',
+      html: `Your OTP is ${plainOtp}`
+    }, {
+      eventId: challengeId,
+      eventType: 'PASSWORD_RESET_OTP',
+      purpose: 'PASSWORD_RESET',
+      recipientHash: emailHash
+    })
+
+    await tx.outboxEvent.create({
+      data: {
+        eventType: 'PASSWORD_RESET_OTP',
+        purpose: 'PASSWORD_RESET',
+        recipientHash: emailHash,
+        payload: encryptedPayload,
+        status: 'PENDING',
+        nextAttemptAt: new Date()
+      }
+    })
+
+    return { challengeId }
+  })
 
   return { success: true, challengeId, message: 'If the email exists, instructions will be sent.' }
 }
@@ -204,20 +230,48 @@ export async function resendPasswordResetOtp(email: string, ipAddress: string, u
     route: '/forgot-password/resend'
   })
   
-  // Minimal implementation to satisfy service matrix requirement for Phase 6A
   const emailHash = crypto.createHash('sha256').update(emailLower).digest('hex')
   const user = await prisma.user.findUnique({ where: { email: emailLower } })
-  const challenge = await createChallenge(
-    ChallengePurpose.PASSWORD_RESET,
-    emailHash,
-    user?.id,
-    undefined,
-    { ipAddress, userAgent }
-  )
   
-  if (user) {
-    await getMailProvider().sendOtp(email, challenge.plainOtp)
+  if (!user) {
+    await hashPassword('dummy_for_timing_consistency')
+    return { success: true, challengeId: crypto.randomUUID() }
   }
+
+  const { challengeId } = await prisma.$transaction(async (tx) => {
+    const challenge = await createChallenge(
+      ChallengePurpose.PASSWORD_RESET,
+      emailHash,
+      user.id,
+      undefined,
+      { ipAddress, userAgent },
+      tx
+    )
+    
+    const encryptedPayload = encryptOutboxPayload({
+      to: email,
+      subject: 'Reset your password',
+      html: `Your OTP is ${challenge.plainOtp}`
+    }, {
+      eventId: challenge.challengeId,
+      eventType: 'PASSWORD_RESET_OTP',
+      purpose: 'PASSWORD_RESET',
+      recipientHash: emailHash
+    })
+
+    await tx.outboxEvent.create({
+      data: {
+        eventType: 'PASSWORD_RESET_OTP',
+        purpose: 'PASSWORD_RESET',
+        recipientHash: emailHash,
+        payload: encryptedPayload,
+        status: 'PENDING',
+        nextAttemptAt: new Date()
+      }
+    })
+
+    return { challengeId: challenge.challengeId }
+  })
   
-  return { challengeId: challenge.challengeId, success: true }
+  return { challengeId, success: true }
 }

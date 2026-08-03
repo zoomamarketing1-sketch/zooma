@@ -1,28 +1,30 @@
 import { resolvePostLoginDestination } from './post-login-redirect'
 import { prisma } from '@/lib/db/prisma'
+import { vi, describe, it, expect, beforeEach } from 'vitest'
 
-jest.mock('@/lib/db/prisma', () => ({
+vi.mock('@/lib/db/prisma', () => ({
   prisma: {
     membership: {
-      findMany: jest.fn()
+      findFirst: vi.fn(),
+      findMany: vi.fn()
     }
   }
 }))
 
 describe('resolvePostLoginDestination', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    vi.clearAllMocks()
   })
 
   it('returns /forbidden if no memberships exist', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([])
+    ;(prisma.membership.findMany as any).mockResolvedValue([])
     
     const result = await resolvePostLoginDestination('user-1')
     expect(result).toBe('/forbidden')
   })
 
   it('returns /admin for internal membership with admin.dashboard.read', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'INTERNAL' },
         roles: [
@@ -40,7 +42,7 @@ describe('resolvePostLoginDestination', () => {
   })
 
   it('returns /staff/design for internal membership with design.workspace.read', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'INTERNAL' },
         roles: [
@@ -58,7 +60,7 @@ describe('resolvePostLoginDestination', () => {
   })
 
   it('returns /sales for internal membership with sales.leads.read', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'INTERNAL' },
         roles: [
@@ -76,13 +78,13 @@ describe('resolvePostLoginDestination', () => {
   })
 
   it('returns /staff for internal membership with no specific high-priority perms', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'INTERNAL' },
         roles: [
           {
             role: {
-              permissions: [{ permission: { action: 'some.other.permission' } }]
+              permissions: [{ permission: { action: 'staff.workspace.read' } }]
             }
           }
         ]
@@ -94,7 +96,7 @@ describe('resolvePostLoginDestination', () => {
   })
 
   it('returns /portal for client owner or member', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'CLIENT' },
         roles: [
@@ -113,7 +115,7 @@ describe('resolvePostLoginDestination', () => {
   })
 
   it('prioritizes internal over client if user has both (e.g. ZOOMA staff acting as client member)', async () => {
-    ;(prisma.membership.findMany as jest.Mock).mockResolvedValue([
+    ;(prisma.membership.findMany as any).mockResolvedValue([
       {
         tenant: { kind: 'CLIENT' },
         roles: [

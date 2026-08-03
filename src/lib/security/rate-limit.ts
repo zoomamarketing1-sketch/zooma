@@ -1,9 +1,10 @@
 import { Redis } from '@upstash/redis'
 import { Ratelimit } from '@upstash/ratelimit'
 import crypto from 'crypto'
+import { ServerEnv } from '@/lib/env/server-env'
 
 export type RateLimitContext = {
-  key: string // e.g., IP address, UserId, TenantId, Email
+  key: string
   limit: number
   windowMs: number
 }
@@ -16,7 +17,6 @@ export interface RateLimiter {
   }>
 }
 
-// Memory fallback for tests and development only
 export class InMemoryRateLimiter implements RateLimiter {
   private hits = new Map<string, { count: number; resetTime: number }>()
 
@@ -43,18 +43,21 @@ export class UpstashRateLimiter implements RateLimiter {
   private pepper: string
 
   constructor() {
-    this.pepper = process.env.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+    this.pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+    if (this.pepper === 'default_insecure_pepper' && (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production')) {
+      throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: Insecure pepper in production')
+    }
   }
 
   private get redis(): Redis {
     if (!this._redis) {
-      if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_URL === 'REPLACE_WITH_UPSTASH_REST_URL') {
-        throw new Error('PRODUCTION_CONFIGURATION_ERROR: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required and must be valid.')
+      const url = ServerEnv.UPSTASH_REDIS_REST_URL
+      const token = ServerEnv.UPSTASH_REDIS_REST_TOKEN
+      
+      if (!url || !token || url === 'REPLACE_WITH_UPSTASH_REST_URL') {
+        throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required.')
       }
-      this._redis = new Redis({
-        url: process.env.UPSTASH_REDIS_REST_URL,
-        token: process.env.UPSTASH_REDIS_REST_TOKEN,
-      })
+      this._redis = new Redis({ url, token })
     }
     return this._redis
   }
@@ -64,8 +67,6 @@ export class UpstashRateLimiter implements RateLimiter {
   }
 
   async check(context: RateLimitContext) {
-    // We use a new Ratelimit instance per window config
-    // Note: windowMs needs to be translated to a format Upstash understands, e.g. "10 s"
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const windowString = `${Math.ceil(context.windowMs / 1000)} s` as any
     const ratelimit = new Ratelimit({
@@ -84,8 +85,6 @@ export class UpstashRateLimiter implements RateLimiter {
         resetTime: new Date(reset),
       }
     } catch (e) {
-      // Fail CLOSED for sensitive operations. The upstream caller will handle the rejection.
-      console.error('[RateLimit Error] Provider failed:', e)
       throw new Error('RATE_LIMIT_PROVIDER_ERROR: Unable to verify rate limit.')
     }
   }
@@ -93,11 +92,11 @@ export class UpstashRateLimiter implements RateLimiter {
 
 export function createRateLimiter(): RateLimiter {
   const env = process.env.APP_ENV || process.env.NODE_ENV
-  const provider = process.env.RATE_LIMIT_PROVIDER
+  const provider = ServerEnv.RATE_LIMIT_PROVIDER
 
   if (env === 'production' || env === 'preview') {
     if (provider !== 'upstash') {
-      throw new Error(`PRODUCTION_CONFIGURATION_ERROR: RATE_LIMIT_PROVIDER must be "upstash" in ${env}.`)
+      throw new Error(`RATE_LIMIT_CONFIGURATION_ERROR: RATE_LIMIT_PROVIDER must be "upstash" in ${env}.`)
     }
     return new UpstashRateLimiter()
   }
@@ -106,7 +105,7 @@ export function createRateLimiter(): RateLimiter {
     return new InMemoryRateLimiter()
   }
 
-  throw new Error('CONFIGURATION_ERROR: No valid rate limiter could be configured.')
+  throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: No valid rate limiter could be configured.')
 }
 
 export const rateLimiter: RateLimiter = createRateLimiter()

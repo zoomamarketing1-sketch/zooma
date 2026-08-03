@@ -1,10 +1,11 @@
 import { OAuth2Client } from 'google-auth-library'
+import { ServerEnv } from '@/lib/env/server-env'
 
 export type GoogleAuthorizationInput = {
-  redirectUri: string
   state: string
   nonce: string
   codeChallenge: string
+  redirectUri?: string // Ignored internally, kept for type compatibility
 }
 
 export type GoogleAuthorizationRequest = {
@@ -13,9 +14,9 @@ export type GoogleAuthorizationRequest = {
 
 export type GoogleCallbackInput = {
   code: string
-  redirectUri: string
   codeVerifier: string
   nonce: string
+  redirectUri?: string // Ignored internally
 }
 
 export type VerifiedGoogleIdentity = {
@@ -32,23 +33,28 @@ export interface GoogleOidcClient {
 // Real Implementation
 export class RealGoogleOidcClient implements GoogleOidcClient {
   private client: OAuth2Client
+  private redirectUri: string
 
   constructor() {
-    const clientId = process.env.GOOGLE_CLIENT_ID
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET
+    const clientId = ServerEnv.GOOGLE_CLIENT_ID
+    const clientSecret = ServerEnv.GOOGLE_CLIENT_SECRET
+    const redirectUri = ServerEnv.GOOGLE_REDIRECT_URI
     
-    if (!clientId || !clientSecret) {
-      throw new Error('SYSTEM_CONFIGURATION_ERROR: Missing Google credentials while GOOGLE_AUTH_ENABLED is true')
+    if (!clientId || !clientSecret || !redirectUri) {
+      const err = new Error('GOOGLE_CONFIGURATION_ERROR')
+      ;(err as any).code = 'GOOGLE_CONFIGURATION_ERROR'
+      throw err
     }
     
     this.client = new OAuth2Client(clientId, clientSecret)
+    this.redirectUri = redirectUri
   }
 
   async createAuthorizationRequest(input: GoogleAuthorizationInput): Promise<GoogleAuthorizationRequest> {
     const url = this.client.generateAuthUrl({
       access_type: 'offline',
       scope: ['openid', 'email', 'profile'],
-      redirect_uri: input.redirectUri,
+      redirect_uri: this.redirectUri,
       state: input.state,
       nonce: input.nonce,
       include_granted_scopes: true,
@@ -62,7 +68,7 @@ export class RealGoogleOidcClient implements GoogleOidcClient {
   async exchangeAndVerify(input: GoogleCallbackInput): Promise<VerifiedGoogleIdentity> {
     const { tokens } = await this.client.getToken({
       code: input.code,
-      redirect_uri: input.redirectUri,
+      redirect_uri: this.redirectUri,
       codeVerifier: input.codeVerifier,
     })
 
@@ -72,7 +78,7 @@ export class RealGoogleOidcClient implements GoogleOidcClient {
 
     const ticket = await this.client.verifyIdToken({
       idToken: tokens.id_token,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: ServerEnv.GOOGLE_CLIENT_ID,
     })
 
     const payload = ticket.getPayload()
@@ -88,7 +94,6 @@ export class RealGoogleOidcClient implements GoogleOidcClient {
 }
 
 // Global Provider for Real Contexts
-// Test environments should explicitly override this if needed
 export class TestGoogleOidcClient implements GoogleOidcClient {
   async createAuthorizationRequest(input: GoogleAuthorizationInput): Promise<GoogleAuthorizationRequest> {
     return { url: `https://test-google-auth.local/auth?state=${input.state}` }
@@ -105,13 +110,15 @@ export class TestGoogleOidcClient implements GoogleOidcClient {
   }
 }
 
-export function getGoogleOidcClient(): GoogleOidcClient | null {
+export function getGoogleOidcClient(): GoogleOidcClient {
   if (process.env.APP_ENV === 'test') {
     throw new Error('Test environment MUST inject a TestGoogleOidcClient explicitly')
   }
 
-  if (process.env.GOOGLE_AUTH_ENABLED !== 'true') {
-    return null
+  if (!ServerEnv.GOOGLE_AUTH_ENABLED) {
+    const err = new Error('GOOGLE_AUTH_DISABLED')
+    ;(err as any).code = 'GOOGLE_AUTH_DISABLED'
+    throw err
   }
 
   return new RealGoogleOidcClient()

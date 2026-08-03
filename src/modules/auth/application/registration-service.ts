@@ -2,9 +2,9 @@ import { prisma } from '@/lib/db/prisma'
 import { hashPassword } from './password-service'
 import { createChallenge, verifyChallenge } from './otp-service'
 import { encryptRegistration, decryptRegistration } from '../infrastructure/registration-encryption'
+import { encryptOutboxPayload } from '@/lib/security/outbox-encryption'
 import { enforceAuthenticationBlock, recordAuthAttempt } from './authentication-attempt-service'
 import { ChallengePurpose, PrismaClient } from '@prisma/client'
-import { getMailProvider } from '@/modules/notifications/infrastructure/mail'
 import crypto from 'crypto'
 
 export type RegistrationInput = {
@@ -19,29 +19,23 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
   const normalizedEmail = input.email.toLowerCase().trim()
   const emailHash = crypto.createHash('sha256').update(normalizedEmail).digest('hex')
 
-  // Authentication block check
   await enforceAuthenticationBlock({
     email: normalizedEmail,
     ipAddress,
     route: '/register'
   })
 
-  // Prevent enumeration
   const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } })
   if (existingUser) {
-    // Record failure attempt safely
     await recordAuthAttempt({ email: normalizedEmail, ipAddress, userAgent, route: '/register' }, { success: false, failureReason: 'EMAIL_EXISTS' })
-    // Return a fake challenge ID to prevent leaking account existence
+    await hashPassword('dummy_for_timing_consistency')
     return {
       challengeId: crypto.randomUUID(),
       isExisting: true
     }
   }
 
-  // Hash password using Argon2id + Pepper
   const passwordHash = await hashPassword(input.password)
-
-  // Generate idempotency key
   const idempotencyKey = crypto.randomUUID()
   const pendingRegId = crypto.randomUUID()
 
@@ -53,49 +47,70 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
     termsAccepted: input.termsAccepted
   }
 
-  // Encrypt payload safely (AES-256-GCM)
   const encrypted = encryptRegistration(pendingRegId, payload)
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000)
 
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000) // 15 mins
-
-  const challenge = await createChallenge(
-    ChallengePurpose.EMAIL_VERIFICATION,
-    emailHash,
-    undefined,
-    undefined
-  )
-
-  // Start transaction
-  await prisma.pendingRegistration.create({
-    data: {
-      id: pendingRegId,
+  const { challengeId } = await prisma.$transaction(async (tx) => {
+    const challenge = await createChallenge(
+      ChallengePurpose.EMAIL_VERIFICATION,
       emailHash,
-      encryptedPayload: encrypted.encryptedPayload,
-      cipherVersion: encrypted.cipherVersion,
-      keyVersion: encrypted.keyVersion,
-      iv: encrypted.iv,
-      authTag: encrypted.authTag,
-      termsVersion: '1.0',
-      privacyVersion: '1.0',
-      idempotencyKey,
-      expiresAt,
-      challengeId: challenge.challengeId
-    }
-  })
+      undefined,
+      undefined,
+      undefined,
+      tx
+    )
 
-  // Send the OTP via email
-  await getMailProvider().sendOtp(input.email, challenge.plainOtp)
+    await tx.pendingRegistration.create({
+      data: {
+        id: pendingRegId,
+        emailHash,
+        encryptedPayload: encrypted.encryptedPayload,
+        cipherVersion: encrypted.cipherVersion,
+        keyVersion: encrypted.keyVersion,
+        iv: encrypted.iv,
+        authTag: encrypted.authTag,
+        termsVersion: '1.0',
+        privacyVersion: '1.0',
+        idempotencyKey,
+        expiresAt,
+        challengeId: challenge.challengeId
+      }
+    })
+
+    const encryptedPayload = encryptOutboxPayload({
+      to: normalizedEmail,
+      subject: 'Verify your registration',
+      html: `Your OTP is ${challenge.plainOtp}`
+    }, {
+      eventId: challenge.challengeId,
+      eventType: 'REGISTRATION_OTP',
+      purpose: 'EMAIL_VERIFICATION',
+      recipientHash: emailHash
+    })
+
+    await tx.outboxEvent.create({
+      data: {
+        eventType: 'REGISTRATION_OTP',
+        purpose: 'EMAIL_VERIFICATION',
+        recipientHash: emailHash,
+        payload: encryptedPayload,
+        status: 'PENDING',
+        nextAttemptAt: new Date()
+      }
+    })
+
+    return { challengeId: challenge.challengeId }
+  })
 
   await recordAuthAttempt({ email: normalizedEmail, ipAddress, userAgent, route: '/register' }, { success: true })
 
   return {
-    challengeId: challenge.challengeId,
+    challengeId,
     isExisting: false
   }
 }
 
 export async function completeRegistration(challengeId: string, otpCode: string, ipAddress: string, db: PrismaClient = prisma as PrismaClient) {
-  // Pre-verification block check (route-specific)
   await enforceAuthenticationBlock({
     email: 'registration_verify@zooma.local',
     ipAddress,
@@ -108,7 +123,6 @@ export async function completeRegistration(challengeId: string, otpCode: string,
     throw new Error(verifyResult.error || 'INVALID_OTP')
   }
 
-  // OTP is correct! Now fetch pending registration.
   const pendingReg = await db.pendingRegistration.findFirst({
     where: {
       challengeId,
@@ -122,18 +136,22 @@ export async function completeRegistration(challengeId: string, otpCode: string,
     throw new Error('PENDING_REGISTRATION_NOT_FOUND_OR_EXPIRED')
   }
 
-  // Decrypt payload
   const payload = decryptRegistration(pendingReg.id, {
     encryptedPayload: pendingReg.encryptedPayload,
     cipherVersion: pendingReg.cipherVersion,
     keyVersion: pendingReg.keyVersion,
     iv: pendingReg.iv,
     authTag: pendingReg.authTag
-  }) as { email: string, passwordHash: string, fullName: string, businessName: string }
+  }) as { email: string, passwordHash: string, fullName: string, businessName: string, termsAccepted: boolean }
 
-  // Prevent double-execution via transaction
+  const termsDoc = await db.legalDocument.findFirst({ where: { documentType: 'TERMS_OF_SERVICE', active: true }, orderBy: { publishedAt: 'desc' } })
+  const privacyDoc = await db.legalDocument.findFirst({ where: { documentType: 'PRIVACY_POLICY', active: true }, orderBy: { publishedAt: 'desc' } })
+
+  if (!termsDoc || !privacyDoc) {
+    throw new Error('SYSTEM_CONFIGURATION_ERROR: Active legal documents are required for registration')
+  }
+
   const user = await db.$transaction(async (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => {
-    // Lock or mark completed
     const updated = await tx.pendingRegistration.updateMany({
       where: { id: pendingReg.id, completedAt: null },
       data: { completedAt: new Date() }
@@ -143,13 +161,11 @@ export async function completeRegistration(challengeId: string, otpCode: string,
       throw new Error('CONCURRENCY_ERROR: Registration already completed')
     }
 
-    // Double check email existence within tx
     const exists = await tx.user.findUnique({ where: { email: payload.email } })
     if (exists) {
       throw new Error('EMAIL_EXISTS_TRANSACTION')
     }
 
-    // Create User, Tenant, Membership
     const newUser = await tx.user.create({
       data: {
         email: payload.email,
@@ -170,20 +186,18 @@ export async function completeRegistration(challengeId: string, otpCode: string,
     const tenant = await tx.tenant.create({
       data: {
         kind: 'CLIENT',
-        name: `client-${Date.now()}`,
+        name: payload.businessName || `client-${Date.now()}`,
         slug: `client-${Date.now()}`,
         clientProfiles: {
           create: {
-            companyName: payload.businessName
+            companyName: payload.businessName || 'N/A'
           }
         }
       }
     })
 
-    // Assign owner membership
     const clientOwnerRole = await tx.role.findUnique({ where: { name: 'CLIENT_OWNER' } })
     if (!clientOwnerRole) {
-      // Missing role => fail closed, rollback tx
       throw new Error('SYSTEM_CONFIGURATION_ERROR: Required role CLIENT_OWNER does not exist')
     }
     
@@ -201,6 +215,15 @@ export async function completeRegistration(challengeId: string, otpCode: string,
         }
       }
     })
+
+    if (payload.termsAccepted) {
+      await tx.legalAcceptance.createMany({
+        data: [
+          { userId: newUser.id, legalDocumentId: termsDoc.id, ipAddress },
+          { userId: newUser.id, legalDocumentId: privacyDoc.id, ipAddress }
+        ]
+      })
+    }
 
     await tx.securityEvent.create({
       data: {
@@ -227,16 +250,47 @@ export async function resendRegistrationOtp(email: string, ipAddress: string, _u
     route: '/register/resend'
   })
   
-  // Minimal implementation to satisfy service matrix requirement for Phase 6A
   const emailHash = crypto.createHash('sha256').update(normalizedEmail).digest('hex')
-  const challenge = await createChallenge(
-    ChallengePurpose.EMAIL_VERIFICATION,
-    emailHash,
-    undefined,
-    undefined
-  )
+  const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } })
+  if (existingUser) {
+    await hashPassword('dummy_for_timing_consistency')
+    return { success: true, challengeId: crypto.randomUUID() }
+  }
+
+  const { challengeId } = await prisma.$transaction(async (tx) => {
+    const challenge = await createChallenge(
+      ChallengePurpose.EMAIL_VERIFICATION,
+      emailHash,
+      undefined,
+      undefined,
+      undefined,
+      tx
+    )
+
+    const encryptedPayload = encryptOutboxPayload({
+      to: normalizedEmail,
+      subject: 'Verify your registration',
+      html: `Your OTP is ${challenge.plainOtp}`
+    }, {
+      eventId: challenge.challengeId,
+      eventType: 'REGISTRATION_OTP',
+      purpose: 'EMAIL_VERIFICATION',
+      recipientHash: emailHash
+    })
+
+    await tx.outboxEvent.create({
+      data: {
+        eventType: 'REGISTRATION_OTP',
+        purpose: 'EMAIL_VERIFICATION',
+        recipientHash: emailHash,
+        payload: encryptedPayload,
+        status: 'PENDING',
+        nextAttemptAt: new Date()
+      }
+    })
+
+    return { challengeId: challenge.challengeId }
+  })
   
-  await getMailProvider().sendOtp(email, challenge.plainOtp)
-  
-  return { challengeId: challenge.challengeId, success: true }
+  return { challengeId, success: true }
 }

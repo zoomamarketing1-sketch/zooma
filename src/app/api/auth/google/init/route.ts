@@ -8,18 +8,31 @@ export async function GET(request: NextRequest) {
   const returnTo = request.nextUrl.searchParams.get('returnTo')
   const safeReturnTo = validateReturnTo(returnTo)
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
-  const redirectUri = `${baseUrl}/api/auth/google/callback`
-
   try {
     const { url } = await generateGoogleAuthUrl({
-      redirectUri,
       returnPath: safeReturnTo || undefined
     })
 
     return NextResponse.redirect(url)
-  } catch (error) {
+  } catch (error: any) {
     console.error('Google Auth Init Error:', error)
-    return NextResponse.json({ error: 'Failed to initiate Google authentication.' }, { status: 500 })
+    
+    // Default error
+    let code = 'INTERNAL_ERROR'
+    let status = 500
+
+    if (error.code) {
+      code = error.code
+      if (code === 'GOOGLE_AUTH_DISABLED' || code === 'GOOGLE_CONFIGURATION_ERROR' || code === 'RATE_LIMIT_CONFIGURATION_ERROR') {
+        status = 503
+      } else if (code === 'RATE_LIMIT_PROVIDER_ERROR' || code === 'OIDC_TRANSACTION_STORAGE_ERROR' || code === 'DATABASE_UNAVAILABLE') {
+        status = 502 // Bad gateway / provider down
+      }
+    }
+
+    return NextResponse.json({ 
+      error: 'Failed to initiate Google authentication.',
+      code,
+    }, { status })
   }
 }

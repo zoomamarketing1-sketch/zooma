@@ -1,10 +1,11 @@
 "use server"
 
 import { bookingSchema } from "./schema"
-
 import { prisma } from "@/lib/db/prisma"
 import { rateLimiter } from "@/lib/security/rate-limit"
 import { headers } from "next/headers"
+import crypto from "crypto"
+import { ServerEnv } from "@/lib/env/server-env"
 
 export type FormState = {
   success: boolean
@@ -13,7 +14,6 @@ export type FormState = {
 }
 
 export async function submitBooking(prevState: FormState, formData: FormData): Promise<FormState> {
-  // 1. Extract and validate
   const rawData = {
     name: formData.get("name"),
     businessName: formData.get("businessName"),
@@ -24,16 +24,14 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
     _website_url: formData.get("_website_url") || "", // Honeypot
   }
 
-  // 2. Strict Server-Side Honeypot check
   if (rawData._website_url !== "") {
-    // Silently reject bots without revealing detection
     return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
   }
 
-  // 3. Rate limiting
   const headersList = await headers()
   const ip = headersList.get("x-forwarded-for") || "unknown-ip"
-  const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 }) // 5 requests per hour
+  const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 })
+  
   if (!rateLimitResult.allowed) {
     return { success: false, message: "لقد تجاوزت الحد المسموح به من الطلبات. يرجى المحاولة لاحقاً." }
   }
@@ -48,51 +46,97 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
     }
   }
 
-  // 4. Persistence: Resolve ZOOMA internal tenant and create Lead
+  const internalTenantId = ServerEnv.ZOOMA_INTERNAL_TENANT_ID || process.env.ZOOMA_INTERNAL_TENANT_ID
+  if (!internalTenantId) {
+    console.error("SYSTEM_CONFIGURATION_ERROR: Missing ZOOMA_INTERNAL_TENANT_ID")
+    return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
+  }
+
+  // Generate payload hash and idempotency key
+  const payloadString = JSON.stringify(validatedFields.data)
+  const payloadHash = crypto.createHash('sha256').update(payloadString).digest('hex')
+  const pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+  
+  // Use email + IP + payloadHash as the idempotency base if no client key is provided
+  const idempotencyBase = `${ip}:${validatedFields.data.email}:${payloadHash}`
+  const keyHash = crypto.createHmac('sha256', pepper).update(idempotencyBase).digest('hex')
+
   try {
-    // Find the internal tenant (ZOOMA itself) or fallback safely
-    let zoomaTenant = await prisma.tenant.findFirst({
-      where: { slug: "zooma" }
+    const existing = await prisma.publicSubmissionIdempotency.findUnique({
+      where: {
+        operation_keyHash: {
+          operation: 'PUBLIC_BOOKING',
+          keyHash
+        }
+      }
     })
 
-    if (!zoomaTenant) {
-      zoomaTenant = await prisma.tenant.create({
-        data: { name: "ZOOMA", slug: "zooma" }
+    if (existing) {
+      if (existing.status === 'COMPLETED') {
+        return JSON.parse(existing.responseSnapshot || '{"success":true,"message":"تم استلام طلبك بنجاح. سنتواصل معك قريباً لتحديد موعد المكالمة."}')
+      } else {
+        return { success: false, message: "جاري معالجة طلبك حالياً. يرجى الانتظار." }
+      }
+    }
+
+    const response = await prisma.$transaction(async (tx) => {
+      await tx.publicSubmissionIdempotency.create({
+        data: {
+          operation: 'PUBLIC_BOOKING',
+          keyHash,
+          payloadHash,
+          status: 'IN_PROGRESS',
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // 1 day
+        }
       })
-    }
 
-    // Persist real lead
-    const newLead = await prisma.lead.create({
-      data: {
-        tenantId: zoomaTenant.id,
-        firstName: validatedFields.data.name,
-        lastName: "",
-        email: validatedFields.data.email,
-        phone: validatedFields.data.phone,
-        companyName: validatedFields.data.businessName,
-        status: "NEW",
-        source: "PUBLIC_BOOKING_FORM",
-        notes: `Category: ${validatedFields.data.category}\nChallenge: ${validatedFields.data.challenge}`
+      const newLead = await tx.lead.create({
+        data: {
+          tenantId: internalTenantId,
+          firstName: validatedFields.data.name,
+          lastName: "",
+          email: validatedFields.data.email,
+          phone: validatedFields.data.phone,
+          companyName: validatedFields.data.businessName,
+          status: "NEW",
+          source: "PUBLIC_BOOKING_FORM",
+          notes: `Category: ${validatedFields.data.category}\nChallenge: ${validatedFields.data.challenge}`
+        }
+      })
+
+      await tx.auditEvent.create({
+        data: {
+          eventType: "LEAD_CREATED",
+          actorUserId: null,
+          tenantId: internalTenantId,
+          resourceType: "Lead",
+          resourceId: newLead.id,
+          ipAddress: ip,
+          metadata: { source: "PUBLIC_BOOKING_FORM", email: validatedFields.data.email }
+        }
+      })
+
+      const successResponse = {
+        success: true,
+        message: "تم استلام طلبك بنجاح. سنتواصل معك قريباً لتحديد موعد المكالمة."
       }
+
+      await tx.publicSubmissionIdempotency.update({
+        where: {
+          operation_keyHash: { operation: 'PUBLIC_BOOKING', keyHash }
+        },
+        data: {
+          status: 'COMPLETED',
+          resourceId: newLead.id,
+          completedAt: new Date(),
+          responseSnapshot: JSON.stringify(successResponse)
+        }
+      })
+
+      return successResponse
     })
 
-    // Log audit event
-    await prisma.auditEvent.create({
-      data: {
-        eventType: "LEAD_CREATED",
-        actorUserId: null, // Public action
-        tenantId: zoomaTenant.id,
-        resourceType: "Lead",
-        resourceId: newLead.id,
-        ipAddress: ip,
-        metadata: { source: "PUBLIC_BOOKING_FORM", email: validatedFields.data.email }
-      }
-    })
-
-    return {
-      success: true,
-      message: "تم استلام طلبك بنجاح. سنتواصل معك قريباً لتحديد موعد المكالمة."
-    }
+    return response
   } catch (error) {
     console.error("Booking Form Error:", error)
     return {
