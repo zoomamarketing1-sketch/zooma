@@ -59,7 +59,9 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
     if (message.includes("BLOCKED")) {
       return { success: false, message: "تم تعليق حسابك مؤقتاً. يرجى المحاولة لاحقاً." }
     }
-    return { success: false, message: "حدث خطأ. يرجى المحاولة مرة أخرى." }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Login-Action] Error [${correlationId}]:`, err)
+    return { success: false, message: `حدث خطأ. يرجى المحاولة مرة أخرى. رمز التتبع: ${correlationId}` }
   }
 
   redirect(destination)

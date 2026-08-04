@@ -14,54 +14,54 @@ export type FormState = {
 }
 
 export async function submitBooking(prevState: FormState, formData: FormData): Promise<FormState> {
-  const rawData = {
-    name: formData.get("name"),
-    businessName: formData.get("businessName"),
-    phone: formData.get("phone"),
-    email: formData.get("email"),
-    challenge: formData.get("challenge"),
-    category: formData.get("category"),
-    _website_url: formData.get("_website_url") || "", // Honeypot
-  }
-
-  if (rawData._website_url !== "") {
-    return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
-  }
-
-  const headersList = await headers()
-  const ip = headersList.get("x-forwarded-for") || "unknown-ip"
-  const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 })
-  
-  if (!rateLimitResult.allowed) {
-    return { success: false, message: "لقد تجاوزت الحد المسموح به من الطلبات. يرجى المحاولة لاحقاً." }
-  }
-
-  const validatedFields = bookingSchema.safeParse(rawData)
-
-  if (!validatedFields.success) {
-    return {
-      success: false,
-      message: "يرجى التحقق من المدخلات",
-      errors: validatedFields.error.flatten().fieldErrors,
-    }
-  }
-
-  const internalTenantId = ServerEnv.ZOOMA_INTERNAL_TENANT_ID || process.env.ZOOMA_INTERNAL_TENANT_ID
-  if (!internalTenantId) {
-    console.error("SYSTEM_CONFIGURATION_ERROR: Missing ZOOMA_INTERNAL_TENANT_ID")
-    return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
-  }
-
-  // Generate payload hash and idempotency key
-  const payloadString = JSON.stringify(validatedFields.data)
-  const payloadHash = crypto.createHash('sha256').update(payloadString).digest('hex')
-  const pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
-  
-  // Use email + IP + payloadHash as the idempotency base if no client key is provided
-  const idempotencyBase = `${ip}:${validatedFields.data.email}:${payloadHash}`
-  const keyHash = crypto.createHmac('sha256', pepper).update(idempotencyBase).digest('hex')
-
   try {
+    const rawData = {
+      name: formData.get("name"),
+      businessName: formData.get("businessName"),
+      phone: formData.get("phone"),
+      email: formData.get("email"),
+      challenge: formData.get("challenge"),
+      category: formData.get("category"),
+      _website_url: formData.get("_website_url") || "", // Honeypot
+    }
+
+    if (rawData._website_url !== "") {
+      return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
+    }
+
+    const headersList = await headers()
+    const ip = headersList.get("x-forwarded-for") || "unknown-ip"
+    const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 })
+    
+    if (!rateLimitResult.allowed) {
+      return { success: false, message: "لقد تجاوزت الحد المسموح به من الطلبات. يرجى المحاولة لاحقاً." }
+    }
+
+    const validatedFields = bookingSchema.safeParse(rawData)
+
+    if (!validatedFields.success) {
+      return {
+        success: false,
+        message: "يرجى التحقق من المدخلات",
+        errors: validatedFields.error.flatten().fieldErrors,
+      }
+    }
+
+    const internalTenantId = ServerEnv.ZOOMA_INTERNAL_TENANT_ID || process.env.ZOOMA_INTERNAL_TENANT_ID
+    if (!internalTenantId) {
+      console.error("SYSTEM_CONFIGURATION_ERROR: Missing ZOOMA_INTERNAL_TENANT_ID")
+      return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }
+    }
+
+    // Generate payload hash and idempotency key
+    const payloadString = JSON.stringify(validatedFields.data)
+    const payloadHash = crypto.createHash('sha256').update(payloadString).digest('hex')
+    const pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+    
+    // Use email + IP + payloadHash as the idempotency base if no client key is provided
+    const idempotencyBase = `${ip}:${validatedFields.data.email}:${payloadHash}`
+    const keyHash = crypto.createHmac('sha256', pepper).update(idempotencyBase).digest('hex')
+
     const existing = await prisma.publicSubmissionIdempotency.findUnique({
       where: {
         operation_keyHash: {
@@ -137,11 +137,12 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
     })
 
     return response
-  } catch (error) {
-    console.error("Booking Form Error:", error)
+  } catch (error: unknown) {
+    const correlationId = crypto.randomUUID()
+    console.error(`[Book-Action] Error [${correlationId}]:`, error instanceof Error ? error.message : String(error))
     return {
       success: false,
-      message: "حدث خطأ أثناء معالجة الطلب. يرجى المحاولة لاحقاً."
+      message: `حدث خطأ أثناء معالجة الطلب. يرجى المحاولة لاحقاً. رمز التتبع: ${correlationId}`
     }
   }
 }

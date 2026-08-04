@@ -131,13 +131,6 @@ async function main() {
     const activeProject = await prisma.project.create({ data: { tenantId: clientTenant.id, name: `Demo Active Project (Client ${idx})`, description: 'Currently ongoing project.', status: 'ACTIVE' } });
     await prisma.project.create({ data: { tenantId: clientTenant.id, name: `Demo Completed Project (Client ${idx})`, description: 'Finished project.', status: 'COMPLETED' } });
 
-    await prisma.task.createMany({
-      data: [
-        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task TODO', status: 'TODO' },
-        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task IN_PROGRESS', status: 'IN_PROGRESS' },
-        { tenantId: clientTenant.id, projectId: activeProject.id, title: 'Demo Task DONE', status: 'DONE' }
-      ]
-    });
 
     await prisma.website.create({ data: { tenantId: clientTenant.id, domain: `demo-client-${idx}-${runId}.local`, status: 'PUBLISHED' } });
 

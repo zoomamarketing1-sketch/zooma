@@ -21,59 +21,61 @@ const resetSchema = z.object({
 })
 
 export async function requestResetAction(prevState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const rawData = Object.fromEntries(formData.entries())
-  const validated = requestSchema.safeParse(rawData)
-  if (!validated.success) {
-    return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
-  }
-
-  const reqHeaders = await headers()
-  const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
-
   try {
+    const rawData = Object.fromEntries(formData.entries())
+    const validated = requestSchema.safeParse(rawData)
+    if (!validated.success) {
+      return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
+    }
+
+    const reqHeaders = await headers()
+    const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
+
     const result = await requestPasswordReset(validated.data.email, ip)
     return { status: "success", challengeId: result.challengeId, message: "إذا كان البريد الإلكتروني مسجلاً لدينا، فسنرسل إليه تعليمات إعادة تعيين كلمة المرور.", nextStep: "VERIFY_EMAIL" }
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : ""
-    if (errMessage.includes("AUTH_TEMPORARY_BLOCK")) {
-      return { status: "error", message: "لقد تجاوزت الحد المسموح به. يرجى المحاولة بعد قليل." }
-    }
-    return { status: "error", message: "حدث خطأ أثناء معالجة الطلب، يرجى المحاولة بعد قليل." }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Forgot-Password-Request] Error [${correlationId}]:`, error instanceof Error ? error.message : String(error))
+    return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
 }
 
 export async function verifyResetAction(prevState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const rawData = Object.fromEntries(formData.entries())
-  const validated = verifySchema.safeParse(rawData)
-  if (!validated.success) {
-    return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
-  }
-
-  const reqHeaders = await headers()
-  const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
-
   try {
+    const rawData = Object.fromEntries(formData.entries())
+    const validated = verifySchema.safeParse(rawData)
+    if (!validated.success) {
+      return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
+    }
+
+    const reqHeaders = await headers()
+    const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
+
     const result = await verifyResetOtp(validated.data.challengeId, validated.data.otpCode, ip)
     return { status: "success", challengeId: result.challengeId, resetGrantToken: result.resetGrantToken, nextStep: "RESET_PASSWORD" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "رمز التحقق غير صحيح أو منتهي الصلاحية" }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Forgot-Password-Verify] Error [${correlationId}]:`, error instanceof Error ? error.message : String(error))
+    return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
 }
 
 export async function executeResetAction(prevState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const rawData = Object.fromEntries(formData.entries())
-  const validated = resetSchema.safeParse(rawData)
-  if (!validated.success) {
-    return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
-  }
-
-  const reqHeaders = await headers()
-  const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
-
   try {
+    const rawData = Object.fromEntries(formData.entries())
+    const validated = resetSchema.safeParse(rawData)
+    if (!validated.success) {
+      return { status: "error", message: "البيانات غير صالحة", fieldErrors: validated.error.flatten().fieldErrors }
+    }
+
+    const reqHeaders = await headers()
+    const ip = reqHeaders.get("x-forwarded-for") || "127.0.0.1"
+
     await executePasswordReset(validated.data.challengeId, validated.data.resetGrantToken, validated.data.password, ip)
     return { status: "success", nextStep: "COMPLETE" }
   } catch (error: unknown) {
-    return { status: "error", message: (error instanceof Error ? error.message : String(error)) || "حدث خطأ أثناء إعادة تعيين كلمة المرور" }
+    const correlationId = crypto.randomUUID()
+    console.error(`[Forgot-Password-Execute] Error [${correlationId}]:`, error instanceof Error ? error.message : String(error))
+    return { status: "error", message: `تعذر إكمال الطلب حالياً. رمز التتبع: ${correlationId}` }
   }
 }
