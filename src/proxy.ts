@@ -66,16 +66,32 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const isProtectedPath = pathname.startsWith('/portal') || pathname.startsWith('/admin') || pathname.startsWith('/sales') || pathname.startsWith('/staff')
+  const isWorkspacePath = pathname.startsWith('/portal') || pathname.startsWith('/admin') || pathname.startsWith('/sales') || pathname.startsWith('/staff')
+  const isLoginPath = pathname === '/login' || pathname.endsWith('/login') || pathname.includes('/mfa') || pathname.includes('/recovery') || pathname.includes('/forgot-password')
+  const isProtectedPath = isWorkspacePath && !isLoginPath
   
   if (isProtectedPath && !hasSession) {
-    const redirectRes = NextResponse.redirect(new URL('/login', request.url))
+    // If they hit /admin/dashboard without auth, they should go to /admin/login
+    // We can infer the correct login page based on the prefix
+    let loginUrl = '/login'
+    if (pathname.startsWith('/admin')) loginUrl = '/admin/login'
+    if (pathname.startsWith('/staff')) loginUrl = '/staff/login'
+    if (pathname.startsWith('/sales')) loginUrl = '/sales/login'
+
+    const redirectRes = NextResponse.redirect(new URL(loginUrl, request.url))
     redirectRes.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate')
     return redirectRes
   }
 
-  if (pathname === '/login' && hasSession) {
-    const redirectRes = NextResponse.redirect(new URL('/portal', request.url))
+  if (isLoginPath && hasSession) {
+    // If already authenticated and visiting a login page, redirect to their workspace.
+    // We could do a strict check, but /portal is a safe default for client login.
+    let workspaceUrl = '/portal'
+    if (pathname.startsWith('/admin')) workspaceUrl = '/admin'
+    if (pathname.startsWith('/staff')) workspaceUrl = '/staff'
+    if (pathname.startsWith('/sales')) workspaceUrl = '/sales'
+
+    const redirectRes = NextResponse.redirect(new URL(workspaceUrl, request.url))
     redirectRes.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate')
     return redirectRes
   }

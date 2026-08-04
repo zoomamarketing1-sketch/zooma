@@ -6,10 +6,11 @@ import crypto from "crypto"
 import { createRateLimiter } from "@/lib/security/rate-limit"
 import { mailProvider } from "@/modules/notifications/infrastructure/mail"
 import { headers } from "next/headers"
-import { loginWithPassword } from "@/modules/auth/application/login-service"
+import { authenticateForWorkspace } from "@/modules/auth/application/workspace-login-service"
 import { createSession } from "@/modules/auth/infrastructure/session"
-import { resolvePostLoginDestination } from "@/modules/auth/application/post-login-redirect"
+import { getSafeWorkspaceReturnPath } from "@/lib/security/safe-workspace-return-path"
 import { redirect } from "next/navigation"
+import { cookies } from "next/headers"
 
 const loginSchema = z.object({
   email: z.string().email("البريد الإلكتروني غير صالح"),
@@ -47,21 +48,46 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
   const returnTo = formData.get("returnTo") as string | null
 
   let destination = "/forbidden"
+  let mfaToken: string | undefined;
+
   try {
-    const result = await loginWithPassword(validated.data.email, validated.data.password, ip, userAgent)
-    await createSession(result.userId)
-    destination = await resolvePostLoginDestination(result.userId, returnTo)
+    const result = await authenticateForWorkspace({
+      workspace: 'CLIENT',
+      email: validated.data.email,
+      password: validated.data.password,
+      requestContext: { ip, userAgent }
+    });
+
+    if (result.status === 'MFA_REQUIRED') {
+      mfaToken = result.preAuthToken;
+      destination = `/mfa?returnTo=${encodeURIComponent(returnTo || '/portal')}`;
+    } else {
+      destination = getSafeWorkspaceReturnPath('CLIENT', returnTo);
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : ""
-    if (message === "INVALID_CREDENTIALS" || message === "INVALID_USER") {
+    if (message === "Invalid credentials") {
       return { success: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" }
     }
-    if (message.includes("BLOCKED")) {
+    if (message.includes("Access denied")) {
+      return { success: false, message: "ليس لديك صلاحية الدخول لهذه المساحة" }
+    }
+    if (message.includes("USER_INACTIVE")) {
       return { success: false, message: "تم تعليق حسابك مؤقتاً. يرجى المحاولة لاحقاً." }
     }
     const correlationId = crypto.randomUUID()
     console.error(`[Login-Action] Error [${correlationId}]:`, err)
     return { success: false, message: `حدث خطأ. يرجى المحاولة مرة أخرى. رمز التتبع: ${correlationId}` }
+  }
+
+  if (mfaToken) {
+    const cookieStore = await cookies();
+    cookieStore.set('__preauth', mfaToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    });
   }
 
   redirect(destination)

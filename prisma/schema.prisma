@@ -108,6 +108,14 @@ model PasswordCredential {
   failedAttemptVersion Int      @default(0)
 }
 
+model MfaPreAuthTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  workspace String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
 enum ChallengePurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
@@ -1258,6 +1266,7 @@ model OutboxEvent {
   eventType      String
   aggregateId    String
   conversationId String?
+  purpose        String?
   payloadVersion String    @default("1")
   payload        Json
   status         String    @default("PENDING") // PENDING, PUBLISHED, FAILED, DEAD_LETTER
