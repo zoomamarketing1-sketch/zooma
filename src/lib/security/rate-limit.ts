@@ -40,14 +40,9 @@ export class InMemoryRateLimiter implements RateLimiter {
 
 export class UpstashRateLimiter implements RateLimiter {
   private _redis: Redis | null = null
-  private pepper: string
+  private pepper: string | null = null
 
-  constructor() {
-    this.pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
-    if (this.pepper === 'default_insecure_pepper' && (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production')) {
-      throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: Insecure pepper in production')
-    }
-  }
+  constructor() {}
 
   private get redis(): Redis {
     if (!this._redis) {
@@ -63,6 +58,12 @@ export class UpstashRateLimiter implements RateLimiter {
   }
 
   private hashKey(key: string): string {
+    if (!this.pepper) {
+      this.pepper = ServerEnv.RATE_LIMIT_KEY_PEPPER || 'default_insecure_pepper'
+      if (this.pepper === 'default_insecure_pepper' && (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production')) {
+        throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: Insecure pepper in production')
+      }
+    }
     return crypto.createHmac('sha256', this.pepper).update(key).digest('hex')
   }
 
@@ -107,5 +108,3 @@ export function createRateLimiter(): RateLimiter {
 
   throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: No valid rate limiter could be configured.')
 }
-
-export const rateLimiter: RateLimiter = createRateLimiter()

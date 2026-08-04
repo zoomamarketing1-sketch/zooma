@@ -3,7 +3,7 @@
 import { z } from "zod"
 import { prisma } from "@/lib/db/prisma"
 import crypto from "crypto"
-import { rateLimiter } from "@/lib/security/rate-limit"
+import { createRateLimiter } from "@/lib/security/rate-limit"
 import { mailProvider } from "@/modules/notifications/infrastructure/mail"
 import { headers } from "next/headers"
 import { loginWithPassword } from "@/modules/auth/application/login-service"
@@ -88,6 +88,7 @@ export async function requestMagicLink(prevState: LoginState, formData: FormData
   const emailHash = crypto.createHash('sha256').update(userEmail).digest('hex')
   
   try {
+    const rateLimiter = createRateLimiter()
     const rateLimitIp = await rateLimiter.check({ key: ip + "_login", limit: 5, windowMs: 300000 })
     const rateLimitEmail = await rateLimiter.check({ key: emailHash + "_login", limit: 3, windowMs: 300000 })
 

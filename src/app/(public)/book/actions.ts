@@ -2,7 +2,7 @@
 
 import { bookingSchema } from "./schema"
 import { prisma } from "@/lib/db/prisma"
-import { rateLimiter } from "@/lib/security/rate-limit"
+import { createRateLimiter } from "@/lib/security/rate-limit"
 import { headers } from "next/headers"
 import crypto from "crypto"
 import { ServerEnv } from "@/lib/env/server-env"
@@ -31,6 +31,7 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
 
     const headersList = await headers()
     const ip = headersList.get("x-forwarded-for") || "unknown-ip"
+    const rateLimiter = createRateLimiter()
     const rateLimitResult = await rateLimiter.check({ key: ip + "_booking", limit: 5, windowMs: 3600000 })
     
     if (!rateLimitResult.allowed) {

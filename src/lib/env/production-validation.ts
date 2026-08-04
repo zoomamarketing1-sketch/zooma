@@ -1,10 +1,9 @@
 import { StorageProvider } from '@/modules/files/infrastructure/storage'
-import { RateLimiter } from '@/lib/security/rate-limit'
+import { createRateLimiter } from '@/lib/security/rate-limit'
 import { MailProvider } from '@/modules/notifications/infrastructure/mail'
 
 export function validateProductionEnvironment(
   storage: StorageProvider,
-  rateLimiter: RateLimiter,
   mailProvider: MailProvider
 ) {
   const env = process.env.APP_ENV || process.env.NODE_ENV
@@ -22,6 +21,7 @@ export function validateProductionEnvironment(
   }
 
   // 2. Validate Rate Limiting
+  const rateLimiter = createRateLimiter()
   if (rateLimiter.constructor.name === 'InMemoryRateLimiter') {
     errors.push('Production cannot use InMemoryRateLimiter. Set up Upstash Redis.')
   }

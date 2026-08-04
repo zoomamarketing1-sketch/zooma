@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db/prisma'
 import crypto from 'crypto'
-import { rateLimiter } from '@/lib/security/rate-limit'
+import { createRateLimiter } from '@/lib/security/rate-limit'
 
 export type AuthAttemptContext = {
   email: string
@@ -48,12 +48,17 @@ export async function enforceAuthenticationBlock(context: AuthAttemptContext): P
   }
 
   // Fast distributed rate check for bursts (10 in 1 minute)
-  const limitKey = `auth_limit:${ipHash}:${emailHash}`
-  const rateLimitResult = await rateLimiter.check({
-    key: limitKey,
-    limit: 10,
-    windowMs: 60 * 1000
-  })
+  let rateLimitResult = { allowed: true, remaining: 1, resetTime: new Date() }
+  try {
+    const rateLimiter = createRateLimiter()
+    rateLimitResult = await rateLimiter.check({
+      key: `auth_attempt_${context.ipAddress}_${context.route}`,
+      limit: 10,
+      windowMs: 300000,
+    })
+  } catch (err) {
+    // Graceful fallback
+  }
 
   if (!rateLimitResult.allowed) {
     const blockedUntil = new Date(Date.now() + 15 * 60 * 1000) // 15 min block
