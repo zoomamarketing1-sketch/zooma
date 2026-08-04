@@ -1,26 +1,74 @@
 import { ReactNode } from "react"
-import { redirect } from "next/navigation"
-import { validateSession } from "@/modules/auth/infrastructure/session"
+import { requireSalesContext } from "@/modules/auth/application/sales-context"
+import { prisma } from "@/lib/db/prisma"
+import { WorkspaceShell } from "@/components/workspace/workspace-shell"
+import { WorkspaceNavManager } from "@/components/workspace/workspace-nav-manager"
+import { WorkspaceUserMenu } from "@/components/workspace/workspace-user-menu"
+import { WorkspaceNotificationsTrigger } from "@/components/workspace/workspace-notifications-trigger"
+import { LayoutDashboard, Users, Target, CalendarClock, FileSignature, Wallet, LineChart, FileText, BadgeDollarSign, TrendingUp } from "lucide-react"
+
+export const metadata = {
+  title: {
+    template: '%s | المبيعات - ZOOMA',
+    default: 'لوحة المبيعات | ZOOMA',
+  },
+}
 
 export default async function SalesLayout({ children }: { children: ReactNode }) {
-  const sessionCtx = await validateSession()
+  const context = await requireSalesContext('sales.workspace.read')
   
-  if (!sessionCtx) {
-    redirect('/login')
-  }
+  const user = context.user
+
+  // Define sales navigation groups
+  const allGroups = [
+    {
+      title: "نظرة عامة",
+      items: [
+        { title: "لوحة المبيعات", href: "/sales", icon: <LayoutDashboard className="h-4 w-4" /> },
+        { title: "العملاء المحتملين", href: "/sales/leads", icon: <Users className="h-4 w-4" />, requiredPermission: "sales.leads.read" },
+      ]
+    },
+    {
+      title: "المبيعات",
+      items: [
+        { title: "الصفقات", href: "/sales/deals", icon: <Target className="h-4 w-4" /> },
+        { title: "عروض الأسعار", href: "/sales/quotes", icon: <FileText className="h-4 w-4" /> },
+      ]
+    },
+    {
+      title: "الأداء",
+      items: [
+        { title: "العمولات", href: "/sales/commissions", icon: <BadgeDollarSign className="h-4 w-4" /> },
+        { title: "تحليل الأداء", href: "/sales/performance", icon: <TrendingUp className="h-4 w-4" /> },
+      ]
+    }
+  ]
+
+  // Server-side filter
+  const groups = allGroups.map(group => ({
+    ...group,
+    items: group.items.filter(item => !item.requiredPermission || context.permissions.includes(item.requiredPermission))
+  })).filter(group => group.items.length > 0)
 
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-900">
-      <aside className="w-64 bg-white border-l p-4 shadow-sm">
-        <h2 className="text-xl font-bold mb-6">بوابة المبيعات</h2>
-        <nav className="flex flex-col gap-2">
-          <a href="/sales" className="text-gray-700 hover:text-blue-600">لوحة المبيعات</a>
-          <a href="/sales/leads" className="text-gray-700 hover:text-blue-600">العملاء المحتملون</a>
-        </nav>
-      </aside>
-      <main className="flex-1 p-8 overflow-auto">
-        {children}
-      </main>
-    </div>
+    <WorkspaceShell theme="sales">
+      <WorkspaceNavManager 
+        theme="sales"
+        groups={groups}
+        headerContent={
+          <>
+            <div className="flex-1" />
+            <div className="flex items-center gap-2">
+              <WorkspaceNotificationsTrigger unreadCount={0} />
+              {user && <WorkspaceUserMenu user={user} />}
+            </div>
+          </>
+        }
+      >
+        <div className="p-4 md:p-6 lg:p-8">
+          {children}
+        </div>
+      </WorkspaceNavManager>
+    </WorkspaceShell>
   )
 }

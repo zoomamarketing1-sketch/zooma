@@ -4,6 +4,13 @@ import { validateSession } from '../infrastructure/session'
 import { resolveClientIp } from '@/lib/security/ip-resolver'
 import { checkActiveBlocks } from '@/modules/security/application/block-service'
 
+export type WorkspaceUser = {
+  id: string
+  name: string | null
+  email: string
+  avatarUrl: string | null
+}
+
 export async function requireClientPortalContext() {
   const sessionData = await validateSession()
   
@@ -75,7 +82,13 @@ export async function requireClientPortalContext() {
   )
 
   return {
-    user,
+    userId: user.id,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatarUrl: (user as any).avatarUrl || null,
+    },
     session,
     tenant: membership.tenant,
     membership,

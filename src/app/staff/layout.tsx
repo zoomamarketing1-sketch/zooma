@@ -1,5 +1,11 @@
 import { ReactNode } from "react"
 import { requireStaffContext } from "@/modules/auth/application/staff-context"
+import { prisma } from "@/lib/db/prisma"
+import { WorkspaceShell } from "@/components/workspace/workspace-shell"
+import { WorkspaceNavManager } from "@/components/workspace/workspace-nav-manager"
+import { WorkspaceUserMenu } from "@/components/workspace/workspace-user-menu"
+import { WorkspaceNotificationsTrigger } from "@/components/workspace/workspace-notifications-trigger"
+import { Home, Briefcase, CheckSquare, Calendar, FolderOpen, Send, Palette, Code, LifeBuoy } from "lucide-react"
 
 export const metadata = {
   title: {
@@ -13,35 +19,63 @@ export const metadata = {
 }
 
 export default async function StaffLayout({ children }: { children: ReactNode }) {
-  await requireStaffContext()
+  const context = await requireStaffContext()
   
+  const user = context.user
+
+  // Define staff navigation groups
+  const allGroups = [
+    {
+      title: "عملي",
+      items: [
+        { title: "الرئيسية", href: "/staff", icon: <Home className="h-4 w-4" /> },
+        { title: "المهام", href: "/staff/tasks", icon: <CheckSquare className="h-4 w-4" /> },
+        { title: "المشاريع", href: "/staff/projects", icon: <Briefcase className="h-4 w-4" /> },
+        { title: "التقويم", href: "/staff/calendar", icon: <Calendar className="h-4 w-4" /> },
+      ]
+    },
+    {
+      title: "التنسيق",
+      items: [
+        { title: "التسليمات", href: "/staff/handoffs", icon: <Send className="h-4 w-4" /> },
+        { title: "الملفات", href: "/staff/files", icon: <FolderOpen className="h-4 w-4" /> },
+      ]
+    },
+    {
+      title: "الأقسام",
+      items: [
+        { title: "التصميم", href: "/staff/design", icon: <Palette className="h-4 w-4" />, requiredPermission: "design.workspace.read" },
+        { title: "التطوير", href: "/staff/development", icon: <Code className="h-4 w-4" />, requiredPermission: "development.workspace.read" },
+        { title: "الدعم الفني", href: "/staff/support", icon: <LifeBuoy className="h-4 w-4" />, requiredPermission: "support.workspace.read" },
+      ]
+    }
+  ]
+
+  // Server-side filter
+  const groups = allGroups.map(group => ({
+    ...group,
+    items: group.items.filter((item: any) => !item.requiredPermission || context.permissions.includes(item.requiredPermission))
+  })).filter(group => group.items.length > 0)
+
   return (
-    <div className="flex h-screen bg-neutral-50 text-neutral-900" dir="rtl">
-      {/* Sidebar Placeholder */}
-      <div className="w-64 bg-white border-l border-neutral-200 hidden md:flex flex-col">
-         <div className="p-4 font-bold text-xl border-b border-neutral-100 text-indigo-600">
-           ZOOMA Staff
-         </div>
-         <nav className="p-4 space-y-2 flex-1">
-           <a href="/staff" className="block px-3 py-2 rounded-md text-sm font-medium hover:bg-neutral-100 text-neutral-700">الرئيسية</a>
-           <a href="/staff/design" className="block px-3 py-2 rounded-md text-sm font-medium hover:bg-neutral-100 text-neutral-700">مساحة التصميم</a>
-         </nav>
-      </div>
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Header Placeholder */}
-        <header className="h-16 bg-white border-b border-neutral-200 flex items-center px-4 md:px-6 justify-between">
-           <h1 className="font-semibold text-lg">مساحة العمل الداخلية</h1>
-           <div className="flex items-center gap-4">
-             {/* Profile placeholder */}
-             <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-bold">
-               S
-             </div>
-           </div>
-        </header>
-        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">
+    <WorkspaceShell theme="staff">
+      <WorkspaceNavManager 
+        theme="staff"
+        groups={groups}
+        headerContent={
+          <>
+            <div className="flex-1" />
+            <div className="flex items-center gap-2">
+              <WorkspaceNotificationsTrigger unreadCount={0} />
+              {user && <WorkspaceUserMenu user={user} />}
+            </div>
+          </>
+        }
+      >
+        <div className="p-4 md:p-6 lg:p-8">
           {children}
-        </main>
-      </div>
-    </div>
+        </div>
+      </WorkspaceNavManager>
+    </WorkspaceShell>
   )
 }

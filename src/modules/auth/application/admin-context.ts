@@ -4,8 +4,16 @@ import { prisma } from '@/lib/db/prisma';
 import { resolveClientIp } from '@/lib/security/ip-resolver';
 import { checkActiveBlocks } from '@/modules/security/application/block-service';
 
+export type WorkspaceUser = {
+  id: string
+  name: string | null
+  email: string
+  avatarUrl: string | null
+}
+
 export type AdminContext = {
   userId: string;
+  user: WorkspaceUser;
   sessionId: string;
   internalTenantId: string;
   internalMembershipId: string;
@@ -106,6 +114,12 @@ export async function requireAdminContext(options?: {
 
   return {
     userId: user.id,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatarUrl: user.avatarUrl || null,
+    },
     sessionId: session.id,
     internalTenantId,
     internalMembershipId: membership.id,
