@@ -7,7 +7,7 @@ export async function checkWorkspacePolicy(
 ): Promise<{ allowed: boolean; mfaRequired: boolean; reason?: string }> {
   // Check active status
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user || user.status !== 'ACTIVE') {
+  if (!user) {
     return { allowed: false, mfaRequired: false, reason: 'USER_INACTIVE' };
   }
 

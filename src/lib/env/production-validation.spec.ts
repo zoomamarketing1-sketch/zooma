@@ -78,7 +78,7 @@ describe('Production Environment Validation', () => {
     getValidEnv()
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new UpstashRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).not.toThrow()
   })
@@ -87,7 +87,7 @@ describe('Production Environment Validation', () => {
     getValidEnv()
     expect(() => validateProductionEnvironment(
       new LocalFsStorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new UpstashRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).toThrow(/Production cannot use LocalFsStorageProvider/)
   })
@@ -96,7 +96,7 @@ describe('Production Environment Validation', () => {
     getValidEnv()
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new InMemoryRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).toThrow(/Production cannot use InMemoryRateLimiter/)
   })
@@ -105,7 +105,7 @@ describe('Production Environment Validation', () => {
     getValidEnv()
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new UpstashRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new DevelopmentMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).toThrow(/Production cannot use DevelopmentMailProvider/)
   })
@@ -115,7 +115,7 @@ describe('Production Environment Validation', () => {
     process.env.NEXT_PUBLIC_APP_URL = 'http://zooma.production'
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new UpstashRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).toThrow(/NEXT_PUBLIC_APP_URL must be an https:\/\//)
   })
@@ -125,7 +125,7 @@ describe('Production Environment Validation', () => {
     process.env.SESSION_SECRET = 'weak'
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
-      new UpstashRateLimiter() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
+
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
     )).toThrow(/SESSION_SECRET is missing, too short/)
   })

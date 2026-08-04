@@ -71,8 +71,8 @@ export default async function AdminProjectsPage({
             <tbody className="divide-y divide-slate-800">
               {projects.map(project => {
                 const badge = statusMap[project.status]
-                const doneTasks = project.tasks.filter(t => t.status === 'DONE').length
-                const totalTasks = project.tasks.length
+                const doneTasks = (project as any).tasks.filter(t => t.status === 'DONE').length
+                const totalTasks = (project as any).tasks.length
                 return (
                   <tr key={project.id} className="hover:bg-slate-800/40 transition-colors">
                     <td className="py-3 px-4">

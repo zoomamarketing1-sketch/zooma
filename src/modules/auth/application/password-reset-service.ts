@@ -50,7 +50,7 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
       data: {
         eventType: 'PASSWORD_RESET_OTP',
         purpose: 'PASSWORD_RESET',
-        recipientHash: emailHash,
+        aggregateId: emailHash,
         payload: encryptedPayload,
         status: 'PENDING',
         nextAttemptAt: new Date()
@@ -262,7 +262,7 @@ export async function resendPasswordResetOtp(email: string, ipAddress: string, u
       data: {
         eventType: 'PASSWORD_RESET_OTP',
         purpose: 'PASSWORD_RESET',
-        recipientHash: emailHash,
+        aggregateId: emailHash,
         payload: encryptedPayload,
         status: 'PENDING',
         nextAttemptAt: new Date()

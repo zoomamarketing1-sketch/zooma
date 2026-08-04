@@ -12,7 +12,7 @@ export class AssignmentService {
   async createAssignment(params: {
     conversationId?: string;
     projectId?: string;
-    taskId?: string;
+
     ticketId?: string;
     serviceRequestId?: string;
     source?: string;
@@ -23,7 +23,7 @@ export class AssignmentService {
       data: {
         conversationId: params.conversationId,
         projectId: params.projectId,
-        taskId: params.taskId,
+
         ticketId: params.ticketId,
         serviceRequestId: params.serviceRequestId,
         source: params.source,

@@ -129,7 +129,7 @@ export async function verifyGoogleCallback(options: VerifyCallbackOptions) {
   }
 
   if (!transaction) {
-    throw new Error('Invalid or expired OIDC transaction')
+    throw new Error('Invalid, expired, or already consumed OIDC transaction')
   }
 
   if (transaction.deviceSessionId && transaction.deviceSessionId !== options.deviceSessionId) {
@@ -163,6 +163,39 @@ export async function verifyGoogleCallback(options: VerifyCallbackOptions) {
   }
 
   return { identity, returnPath: transaction.returnPath }
+}
+
+export async function linkGoogleAccount(userId: string, providerSubject: string, email: string, ipAddress: string) {
+  await enforceAuthenticationBlock({
+    email,
+    ipAddress,
+    route: '/link-google'
+  })
+
+  // Check if provider subject is already linked to ANY user
+  const existingCredential = await prisma.externalIdentity.findUnique({
+    where: {
+      provider_providerSubject: {
+        provider: 'GOOGLE',
+        providerSubject
+      }
+    }
+  })
+
+  if (existingCredential && existingCredential.userId !== userId) {
+    throw new Error('Google account is already linked to a different user.')
+  }
+
+  if (!existingCredential) {
+    await prisma.externalIdentity.create({
+      data: {
+        provider: 'GOOGLE',
+        providerSubject,
+        userId,
+        emailAtLinkTime: email
+      }
+    })
+  }
 }
 
 export async function processGoogleLogin(providerSubject: string, email: string) {

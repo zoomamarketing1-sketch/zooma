@@ -1,0 +1,342 @@
+
+> zooma@0.1.0 lint
+> eslint
+
+
+/home/moayad/Desktop/zooma/e2e/client-revision-flow.spec.ts
+  4:80  warning  'page' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/designer-flow.spec.ts
+  4:72  warning  'page' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/internal-review-flow.spec.ts
+  4:75  warning  'page' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/phase-6d-admin-flows.spec.ts
+  1:16  warning  'expect' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  4:48  warning  'page' is defined but never used. Allowed unused args must match /^_/u    @typescript-eslint/no-unused-vars
+  9:64  warning  'page' is defined but never used. Allowed unused args must match /^_/u    @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/phase-6d-client-flows.spec.ts
+  1:16  warning  'expect' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  4:47  warning  'page' is defined but never used. Allowed unused args must match /^_/u    @typescript-eslint/no-unused-vars
+  8:65  warning  'page' is defined but never used. Allowed unused args must match /^_/u    @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/portfolio-publishing.spec.ts
+  4:7   warning  'prisma' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  7:64  warning  'request' is defined but never used. Allowed unused args must match /^_/u          @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/rbac-enforcement.spec.ts
+   8:7   warning  'tenantId' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  14:11  warning  'runId' is assigned a value but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/sales-conversion.spec.ts
+  7:7  warning  'internalTenantId' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/separated-login.spec.ts
+  4:7  warning  'prisma' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/support-workflow.spec.ts
+  11:7  warning  'clientUserId' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/e2e/workspaces.spec.ts
+   90:37  error    Unexpected any. Specify a different type                                         @typescript-eslint/no-explicit-any
+  119:13  warning  'res2' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/remove-models.js
+  1:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/moayad/Desktop/zooma/src/app/(auth)/admin/login/page.tsx
+  6:10  warning  'Logo' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(auth)/login/actions.ts
+  10:10  warning  'createSession' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(auth)/sales/login/page.tsx
+  6:10  warning  'Logo' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(auth)/staff/login/page.tsx
+  6:10  warning  'Logo' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(public)/work/[slug]/page.tsx
+   4:57  warning  'Palette' is defined but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+  65:14  warning  'e' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/clients/[clientId]/intelligence/page.tsx
+  3:10  warning  'notFound' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/delivery/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/delivery/projects/[projectId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/delivery/revisions/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/layout.tsx
+  3:10  warning  'prisma' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/work/[projectId]/page.tsx
+  188:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/admin/work/page.tsx
+  76:29  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/portal/layout.tsx
+  3:10  warning  'prisma' is defined but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+  8:10  warning  'Home' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+  8:16  warning  'PieChart' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  8:26  warning  'Briefcase' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  8:37  warning  'FileText' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/portal/project/progress/page.tsx
+    9:12   warning  'e' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+   16:7    error    'projects' is never reassigned. Use 'const' instead                           prefer-const
+   61:55   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`               react/no-unescaped-entities
+   71:53   error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+   71:58   warning  'idx' is defined but never used. Allowed unused args must match /^_/u         @typescript-eslint/no-unused-vars
+  107:55   error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  143:58   error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  143:100  error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  152:58   error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  157:65   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`               react/no-unescaped-entities
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/sales/layout.tsx
+  3:10  warning  'prisma' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  8:42  warning  'CalendarClock' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  8:57  warning  'FileSignature' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  8:72  warning  'Wallet' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  8:80  warning  'LineChart' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/conversations/[conversationId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/conversations/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/briefs/[briefId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/page.tsx
+  3:8  warning  'Link' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/projects/[projectId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/projects/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/review/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/revisions/[revisionId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/design/revisions/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/files/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/layout.tsx
+   3:10  warning  'prisma' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  57:38  error    Unexpected any. Specify a different type                                  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/notifications/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/page.tsx
+  3:8  warning  'Link' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/projects/[projectId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/projects/page.tsx
+  4:9  warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/tasks/[taskId]/page.tsx
+  3:38  warning  'params' is defined but never used. Allowed unused args must match /^_/u        @typescript-eslint/no-unused-vars
+  4:9   warning  'ctx' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/(workspaces)/staff/tasks/page.tsx
+   9:12  warning  'e' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+  46:45  error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  60:40  error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  81:52  error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+  90:64  error    Unexpected any. Specify a different type                                      @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/app/api/auth/google/callback/route.ts
+  33:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/app/api/auth/google/init/route.ts
+  17:19  error    Unexpected any. Specify a different type                                           @typescript-eslint/no-explicit-any
+  29:9   warning  'status' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/api/files/download/route.ts
+  91:44  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/app/api/internal/cron/client-intelligence/route.ts
+  5:27  warning  'request' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/api/internal/cron/export-jobs/route.ts
+  4:27  warning  'request' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/app/api/internal/cron/outbox-processor/route.ts
+  4:27  warning  'request' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/components/workspace/workspace-mobile-drawer.tsx
+    7:11  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/components/workspace/workspace-nav-manager.tsx
+  10:11  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-explicit-any
+  23:5   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/moayad/Desktop/zooma/src/components/workspace/workspace-nav-manager.tsx:23:5
+  21 |   // Close mobile menu on route change
+  22 |   React.useEffect(() => {
+> 23 |     setIsMobileMenuOpen(false)
+     |     ^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  24 |   }, [pathname])
+  25 |
+  26 |   return (  react-hooks/set-state-in-effect
+
+/home/moayad/Desktop/zooma/src/components/workspace/workspace-sidebar.tsx
+  3:10  warning  'usePathname' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/components/workspace/workspace-user-menu.tsx
+  26:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/moayad/Desktop/zooma/src/lib/env/production-validation.spec.ts
+  44:7  warning  'TestMailProvider' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/security/ip-resolver.test.ts
+  2:10  warning  'resolveClientIp' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/security/outbox-encryption.ts
+  68:92  error    Unexpected any. Specify a different type                                        @typescript-eslint/no-explicit-any
+  86:12  warning  'err' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/security/rate-limit.ts
+  88:14  warning  'e' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/lib/security/safe-workspace-return-path.ts
+  27:12  warning  'e' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/authentication-attempt-service.ts
+  59:12  warning  'err' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/google-auth-service.ts
+    5:10  warning  'ServerEnv' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+   29:17  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+   32:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+   41:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+   67:12  warning  'error' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+   69:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+   94:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+  105:17  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+  108:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+  125:12  warning  'error' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+  127:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+  145:12  warning  'error' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+  147:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+  213:12  warning  'error' is defined but never used. Allowed unused caught errors must match /^_/u  @typescript-eslint/no-unused-vars
+  215:14  error    Unexpected any. Specify a different type                                          @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/otp-service.ts
+  45:88  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  63:7   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/portal-context.ts
+  90:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/post-login-redirect.test.ts
+   20:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   27:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   63:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   81:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   99:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  118:37  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/sales-context.ts
+  91:9  warning  'roleNames' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/staff-context.ts
+   93:9   warning  'roleNames' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  114:24  error    Unexpected any. Specify a different type                                              @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/auth/application/workspace-login-service.ts
+  26:39  warning  'requestContext' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/auth/infrastructure/google-oidc-client.ts
+   45:16  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  120:14  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/client-intelligence/application/intelligence-engine.ts
+  23:7  warning  'RULES' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/client-intelligence/application/intelligence-service.ts
+  2:45  warning  'IntelligenceResult' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/delivery/application/client-delivery-service.ts
+  13:20  error    Unexpected any. Specify a different type                                                 @typescript-eslint/no-explicit-any
+  17:9   warning  'usageService' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/delivery/application/delivery-dto.ts
+  81:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/delivery/application/delivery-status-service.test.ts
+  4:3  warning  'approveDeliverableInternally' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  5:3  warning  'publishDeliverableToClient' is defined but never used. Allowed unused vars must match /^_/u    @typescript-eslint/no-unused-vars
+  6:3  warning  'approveClientDeliverable' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+  7:3  warning  'OptimisticLockError' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  8:3  warning  'DeliveryStateError' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/delivery/application/delivery-status-service.ts
+  108:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/src/modules/exports/application/export-worker.ts
+  79:17  warning  'artifact' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/notifications/infrastructure/mail.ts
+  26:14  warning  'input' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/notifications/infrastructure/resend-provider.spec.ts
+  1:32  warning  'vi' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/src/modules/security/application/block-service.ts
+  2:10  warning  'createSecurityEvent' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test-login.ts
+  2:10  warning  'createSession' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  3:10  warning  'PrismaClient' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/auth-block-postgres.test.ts
+  10:10  warning  'enforceAuthenticationBlock' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  10:38  warning  'recordAuthAttempt' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+
+/home/moayad/Desktop/zooma/test/auth.test.ts
+   34:11  warning  'emailHash' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  153:81  error    Unexpected any. Specify a different type                                              @typescript-eslint/no-explicit-any
+  163:17  error    Unexpected any. Specify a different type                                              @typescript-eslint/no-explicit-any
+
+/home/moayad/Desktop/zooma/test/rate-limit.test.ts
+  69:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 155 problems (52 errors, 103 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

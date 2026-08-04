@@ -1,0 +1,21 @@
+
+> zooma@0.1.0 build
+> prisma generate && next build
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 381ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.production.local, .env.local, .env.production, .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.6s
+  Skipping validation of types
+  Finished TypeScript config validation in 10ms ...
+  Collecting page data using 11 workers ...

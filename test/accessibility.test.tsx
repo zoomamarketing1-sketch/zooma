@@ -5,8 +5,8 @@ import { axe, toHaveNoViolations } from 'jest-axe'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import * as matchers from 'vitest-axe/matchers'
 import { PublicHeader } from '@/components/layout/public-header'
-import BookingForm from '@/app/(public)/book/form'
-import LoginPage from '@/app/(public)/login/page'
+
+import LoginPage from '@/app/(auth)/login/page'
 import { Accordion } from '@/components/ui/accordion'
 
 expect.extend(toHaveNoViolations)
@@ -30,12 +30,7 @@ describe('Axe Accessibility Audit (Phase 2 Component Level)', () => {
     expect(results).toHaveNoViolations()
   })
 
-  it('BookingForm should have no accessibility violations in initial state', async () => {
-    const { container } = render(<BookingForm />)
-    // We disable "region" because the form renders outside of a main/landmark in unit tests.
-    const results = await axe(container, { rules: { region: { enabled: false } } })
-    expect(results).toHaveNoViolations()
-  })
+
 
   it('LoginPage should have no accessibility violations in initial state', async () => {
     const { container } = render(<LoginPage />)

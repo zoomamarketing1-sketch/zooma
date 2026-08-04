@@ -10,8 +10,8 @@ async function main() {
   const message = await prisma.conversationMessage.create({ data: { conversationId: conversation.id, authorUserId: user.id, authorTenantId: tenant.id, sanitizedBody: 'Hello', idempotencyKey: 'verify-1' } });
   
   const project = await prisma.project.create({ data: { tenantId: tenant.id, name: 'Test Proj', status: 'ACTIVE' } });
-  const task = await prisma.task.create({ data: { tenantId: tenant.id, projectId: project.id, title: 'Test Task' } });
-  const assignment = await prisma.workAssignment.create({ data: { taskId: task.id } });
+  const task = await prisma.ticket.create({ data: { tenantId: tenant.id, subject: 'Test Task' } });
+  const assignment = await prisma.workAssignment.create({ data: { ticketId: task.id } });
   
   const invoice = await prisma.invoice.create({ data: { tenantId: tenant.id, number: 'INV-TEST-1', total: 100, status: 'PENDING', dueDate: new Date() } });
   const audit = await prisma.auditEvent.create({ data: { eventType: 'TEST', resourceType: 'User', resourceId: user.id } });

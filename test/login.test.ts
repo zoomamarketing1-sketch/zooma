@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { requestMagicLink } from '@/app/(public)/login/actions'
+import { requestMagicLink } from '@/app/(auth)/login/actions'
 import { prisma } from '@/lib/db/prisma'
 
 vi.mock('next/headers', () => ({

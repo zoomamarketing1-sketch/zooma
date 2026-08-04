@@ -14,13 +14,18 @@ export function getSafeWorkspaceReturnPath(workspace: LoginWorkspace, returnTo: 
     return defaultPath;
   }
 
-  // Must be a relative path starting with the workspace default
-  // e.g. if workspace is ADMIN, returnTo must start with /admin
-  // Also prevent protocol-relative URLs (//evil.com)
-  if (returnTo.startsWith(`${defaultPath}/`) || returnTo === defaultPath) {
-    if (!returnTo.startsWith('//')) {
-      return returnTo;
+  try {
+    if (returnTo.startsWith('http://') || returnTo.startsWith('https://') || returnTo.startsWith('//') || returnTo.startsWith('\\\\')) {
+      return defaultPath;
     }
+    
+    const url = new URL(returnTo, 'http://localhost');
+    
+    if (url.pathname.startsWith(`${defaultPath}/`) || url.pathname === defaultPath) {
+      return url.pathname + url.search + url.hash;
+    }
+  } catch (e) {
+    return defaultPath;
   }
 
   return defaultPath;

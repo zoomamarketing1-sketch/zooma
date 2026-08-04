@@ -55,7 +55,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Basic Routing Gating (Presence of session cookie only, validation happens in Server Actions/Route Handlers)
-  const hasSession = request.cookies.has('zooma_session')
+  const hasSession = request.cookies.has('zooma_session') || request.cookies.has('__Host-zooma_session')
   const pathname = request.nextUrl.pathname
 
   if (pathname.startsWith('/api/internal/cron/')) {
@@ -66,9 +66,28 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
+  const PUBLIC_AUTH_ROUTES = new Set([
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    "/mfa",
+    "/admin/login",
+    "/admin/mfa",
+    "/admin/recovery",
+    "/staff/login",
+    "/staff/mfa",
+    "/staff/forgot-password",
+    "/sales/login",
+    "/sales/mfa",
+    "/sales/forgot-password",
+  ]);
+
   const isWorkspacePath = pathname.startsWith('/portal') || pathname.startsWith('/admin') || pathname.startsWith('/sales') || pathname.startsWith('/staff')
-  const isLoginPath = pathname === '/login' || pathname.endsWith('/login') || pathname.includes('/mfa') || pathname.includes('/recovery') || pathname.includes('/forgot-password')
+  const isLoginPath = PUBLIC_AUTH_ROUTES.has(pathname) || pathname.startsWith('/reset-password/') || pathname.startsWith('/verify-email/');
   const isProtectedPath = isWorkspacePath && !isLoginPath
+
   
   if (isProtectedPath && !hasSession) {
     // If they hit /admin/dashboard without auth, they should go to /admin/login
@@ -83,7 +102,7 @@ export async function proxy(request: NextRequest) {
     return redirectRes
   }
 
-  if (isLoginPath && hasSession) {
+  if (isLoginPath && hasSession && !request.nextUrl.searchParams.has('returnTo')) {
     // If already authenticated and visiting a login page, redirect to their workspace.
     // We could do a strict check, but /portal is a safe default for client login.
     let workspaceUrl = '/portal'

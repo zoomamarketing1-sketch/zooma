@@ -122,15 +122,15 @@ describe('AuthenticationBlock Enforcement on Real Services', () => {
     },
     {
       name: 'Google initiation',
-      serviceFn: () => generateGoogleAuthUrl({ redirectUri: 'http://loc/cb', clientOverride: {} as never })
+      serviceFn: () => generateGoogleAuthUrl({ clientOverride: {} as never })
     },
     {
       name: 'Google callback',
-      serviceFn: () => verifyGoogleCallback({ code: 'c', state: 's', redirectUri: 'http://loc/cb', clientOverride: {} as never })
+      serviceFn: () => verifyGoogleCallback({ code: 'c', state: 's', clientOverride: {} as never })
     },
     {
       name: 'Account linking',
-      serviceFn: () => linkGoogleAccount('dummy-user-id', 'sub-1', email)
+      serviceFn: () => linkGoogleAccount('dummy-user-id', 'sub-1', email, ipAddress)
     },
     {
       name: 'Password-change reauthentication',

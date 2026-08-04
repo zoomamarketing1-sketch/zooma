@@ -20,12 +20,12 @@ export default async function StaffDashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-xl border border-neutral-200 bg-white shadow-sm p-6">
           <h3 className="font-semibold leading-none tracking-tight mb-4">المهام المسندة</h3>
-          {dashboard.tasks.length > 0 ? (
+          {dashboard.tickets.length > 0 ? (
             <ul className="space-y-2">
-              {dashboard.tasks.map((task) => (
-                <li key={task.id} className="text-sm border-b pb-2">
-                  <div className="font-medium">{task.title}</div>
-                  <div className="text-xs text-neutral-500">{task.status}</div>
+              {dashboard.tickets.map((ticket: any) => (
+                <li key={ticket.id} className="text-sm border-b pb-2">
+                  <div className="font-medium">{ticket.subject}</div>
+                  <div className="text-xs text-neutral-500">{ticket.status}</div>
                 </li>
               ))}
             </ul>

@@ -92,7 +92,7 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
       data: {
         eventType: 'REGISTRATION_OTP',
         purpose: 'EMAIL_VERIFICATION',
-        recipientHash: emailHash,
+        aggregateId: emailHash,
         payload: encryptedPayload,
         status: 'PENDING',
         nextAttemptAt: new Date()
@@ -282,7 +282,7 @@ export async function resendRegistrationOtp(email: string, ipAddress: string, _u
       data: {
         eventType: 'REGISTRATION_OTP',
         purpose: 'EMAIL_VERIFICATION',
-        recipientHash: emailHash,
+        aggregateId: emailHash,
         payload: encryptedPayload,
         status: 'PENDING',
         nextAttemptAt: new Date()

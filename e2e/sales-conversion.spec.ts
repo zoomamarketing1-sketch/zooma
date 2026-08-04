@@ -60,7 +60,7 @@ test.describe('Sales Conversion Workflow', () => {
     // Delete projects first to avoid foreign key constraints
     const tenantToDelete = await prisma.tenant.findFirst({ where: { name: 'Conversion Test Corp' } })
     if (tenantToDelete) {
-      await prisma.task.deleteMany({ where: { project: { tenantId: tenantToDelete.id } } })
+      // await prisma.task.deleteMany({ where: { project: { tenantId: tenantToDelete.id } } })
       await prisma.project.deleteMany({ where: { tenantId: tenantToDelete.id } })
       await prisma.subscription.deleteMany({ where: { tenantId: tenantToDelete.id } })
       await prisma.membership.deleteMany({ where: { tenantId: tenantToDelete.id } })

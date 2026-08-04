@@ -28,7 +28,7 @@ export async function requireAdminContext(options?: {
 }): Promise<AdminContext> {
   const result = await validateSession();
   if (!result) {
-    redirect('/login');
+    redirect('/admin/login?returnTo=/admin');
   }
 
   const { session, user } = result;

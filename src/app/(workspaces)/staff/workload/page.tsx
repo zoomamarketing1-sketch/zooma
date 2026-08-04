@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db/prisma'
 export default async function Page() {
   const ctx = await requireStaffContext('delivery.capacity.read')
   const activeAssignments = await prisma.workAssignment.count({ where: { project: { tenantId: ctx.tenantId }, status: 'ACTIVE' } })
-  const openTasks = await prisma.task.count({ where: { project: { tenantId: ctx.tenantId }, status: 'TODO' } })
+  const openTasks = await prisma.ticket.count({ where: { tenantId: ctx.tenantId, status: 'OPEN' } })
   const pendingDeliverables = await prisma.designDeliverable.count({ where: { tenantId: ctx.tenantId, status: { in: ['IN_PROGRESS', 'DRAFT'] } } })
 
   return (

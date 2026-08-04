@@ -1,0 +1,67 @@
+
+> zooma@0.1.0 typecheck
+> tsc --noEmit
+
+e2e/sales-conversion.spec.ts(63,20): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+next.config.ts(7,3): error TS2353: Object literal may only specify known properties, and 'eslint' does not exist in type 'NextConfig'.
+scripts/test/reset-database.ts(45,18): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+scripts/test/verify-canonical-seed.ts(13,29): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+scripts/test/verify-canonical-seed.ts(14,67): error TS2353: Object literal may only specify known properties, and 'taskId' does not exist in type '(Without<WorkAssignmentCreateInput, WorkAssignmentUncheckedCreateInput> & WorkAssignmentUncheckedCreateInput) | (Without<...> & WorkAssignmentCreateInput)'.
+src/app/(public)/book/actions.ts(51,40): error TS2339: Property 'ZOOMA_INTERNAL_TENANT_ID' does not exist on type '{ readonly GOOGLE_AUTH_ENABLED: boolean; readonly GOOGLE_CLIENT_ID: string | undefined; readonly GOOGLE_CLIENT_SECRET: string | undefined; readonly GOOGLE_REDIRECT_URI: string | undefined; ... 8 more ...; readonly OUTBOX_ENCRYPTION_KEY_VERSION: string | undefined; }'.
+src/app/(workspaces)/admin/delivery/workload/page.tsx(7,34): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/(workspaces)/admin/projects/page.tsx(74,43): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/admin/projects/page.tsx(74,56): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/app/(workspaces)/admin/projects/page.tsx(75,44): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/admin/projects/page.tsx(90,36): error TS2551: Property 'tenant' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'. Did you mean 'tenantId'?
+src/app/(workspaces)/portal/page.tsx(20,18): error TS2353: Object literal may only specify known properties, and 'tasks' does not exist in type 'ProjectInclude<DefaultArgs>'.
+src/app/(workspaces)/portal/page.tsx(137,44): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/page.tsx(138,48): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/page.tsx(138,61): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/app/(workspaces)/portal/project/page.tsx(12,7): error TS2353: Object literal may only specify known properties, and 'tasks' does not exist in type 'ProjectInclude<DefaultArgs>'.
+src/app/(workspaces)/portal/project/page.tsx(60,26): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/page.tsx(64,30): error TS2339: Property 'tasks' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/page.tsx(64,41): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/app/(workspaces)/portal/project/page.tsx(64,47): error TS7006: Parameter '_index' implicitly has an 'any' type.
+src/app/(workspaces)/portal/project/progress/page.tsx(24,9): error TS2353: Object literal may only specify known properties, and 'milestones' does not exist in type 'ProjectInclude<DefaultArgs>'.
+src/app/(workspaces)/portal/project/progress/page.tsx(71,26): error TS2339: Property 'milestones' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/progress/page.tsx(98,24): error TS2339: Property 'milestones' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/progress/page.tsx(107,26): error TS2339: Property 'progressUpdates' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/progress/page.tsx(123,26): error TS2339: Property 'progressUpdates' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/progress/page.tsx(143,26): error TS2339: Property 'clientActionRequests' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/portal/project/progress/page.tsx(152,26): error TS2339: Property 'clientActionRequests' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string; id: string; tenantId: string; status: string; description: string | null; deletedAt: Date | null; }'.
+src/app/(workspaces)/staff/design/page.tsx(23,22): error TS2339: Property 'tasks' does not exist on type '{ projects: { tenant: { name: string; }; id: string; status: string; name: string; }[]; tickets: { id: string; status: string; subject: string; }[]; }'.
+src/app/(workspaces)/staff/design/page.tsx(25,26): error TS2339: Property 'tasks' does not exist on type '{ projects: { tenant: { name: string; }; id: string; status: string; name: string; }[]; tickets: { id: string; status: string; subject: string; }[]; }'.
+src/app/(workspaces)/staff/design/page.tsx(25,37): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/app/(workspaces)/staff/page.tsx(23,22): error TS2339: Property 'tasks' does not exist on type '{ projects: { tenant: { name: string; }; id: string; status: string; name: string; }[]; tickets: { id: string; status: string; subject: string; }[]; conversations: { id: string; status: string; subject: string; }[]; notifications: { ...; }[]; }'.
+src/app/(workspaces)/staff/page.tsx(25,26): error TS2339: Property 'tasks' does not exist on type '{ projects: { tenant: { name: string; }; id: string; status: string; name: string; }[]; tickets: { id: string; status: string; subject: string; }[]; conversations: { id: string; status: string; subject: string; }[]; notifications: { ...; }[]; }'.
+src/app/(workspaces)/staff/page.tsx(25,37): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/app/(workspaces)/staff/tasks/page.tsx(15,52): error TS2353: Object literal may only specify known properties, and 'taskId' does not exist in type 'Without<WorkAssignmentRelationFilter, WorkAssignmentWhereInput> & WorkAssignmentWhereInput'.
+src/app/(workspaces)/staff/tasks/page.tsx(19,11): error TS2353: Object literal may only specify known properties, and 'task' does not exist in type 'WorkAssignmentInclude<DefaultArgs>'.
+src/app/(workspaces)/staff/tasks/page.tsx(31,40): error TS2551: Property 'assignment' does not exist on type '{ id: string; assignmentId: string; assignedAt: Date; employeeId: string; memberType: WorkMemberType; assignedBy: string | null; endedAt: Date | null; endedBy: string | null; endReason: string | null; }'. Did you mean 'assignmentId'?
+src/app/(workspaces)/staff/workload/page.tsx(7,34): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/lib/env/production-validation.spec.ts(82,7): error TS2554: Expected 2 arguments, but got 3.
+src/lib/env/production-validation.spec.ts(91,7): error TS2554: Expected 2 arguments, but got 3.
+src/lib/env/production-validation.spec.ts(100,7): error TS2554: Expected 2 arguments, but got 3.
+src/lib/env/production-validation.spec.ts(109,7): error TS2554: Expected 2 arguments, but got 3.
+src/lib/env/production-validation.spec.ts(119,7): error TS2554: Expected 2 arguments, but got 3.
+src/lib/env/production-validation.spec.ts(129,7): error TS2554: Expected 2 arguments, but got 3.
+src/modules/admin/application/admin-services.ts(100,9): error TS2353: Object literal may only specify known properties, and 'tasks' does not exist in type 'ProjectInclude<DefaultArgs>'.
+src/modules/admin/application/admin-services.ts(113,7): error TS2353: Object literal may only specify known properties, and 'tasks' does not exist in type 'ProjectInclude<DefaultArgs>'.
+src/modules/auth/application/password-reset-service.ts(53,9): error TS2353: Object literal may only specify known properties, and 'recipientHash' does not exist in type '(Without<OutboxEventCreateInput, OutboxEventUncheckedCreateInput> & OutboxEventUncheckedCreateInput) | (Without<...> & OutboxEventCreateInput)'.
+src/modules/auth/application/password-reset-service.ts(265,9): error TS2353: Object literal may only specify known properties, and 'recipientHash' does not exist in type '(Without<OutboxEventCreateInput, OutboxEventUncheckedCreateInput> & OutboxEventUncheckedCreateInput) | (Without<...> & OutboxEventCreateInput)'.
+src/modules/auth/application/registration-service.ts(95,9): error TS2353: Object literal may only specify known properties, and 'recipientHash' does not exist in type '(Without<OutboxEventCreateInput, OutboxEventUncheckedCreateInput> & OutboxEventUncheckedCreateInput) | (Without<...> & OutboxEventCreateInput)'.
+src/modules/auth/application/registration-service.ts(285,9): error TS2353: Object literal may only specify known properties, and 'recipientHash' does not exist in type '(Without<OutboxEventCreateInput, OutboxEventUncheckedCreateInput> & OutboxEventUncheckedCreateInput) | (Without<...> & OutboxEventCreateInput)'.
+src/modules/auth/application/workspace-policy-service.ts(10,21): error TS2339: Property 'status' does not exist on type '{ createdAt: Date; updatedAt: Date; name: string | null; id: string; email: string; avatarUrl: string | null; }'.
+src/modules/delivery/application/brief-service.ts(36,35): error TS2339: Property 'task' does not exist on type 'Omit<PrismaClient<PrismaClientOptions, never, DefaultArgs>, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">'.
+src/modules/delivery/application/brief-service.ts(41,16): error TS2339: Property 'task' does not exist on type 'Omit<PrismaClient<PrismaClientOptions, never, DefaultArgs>, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">'.
+src/modules/delivery/application/delivery-status-service.test.ts(35,51): error TS2345: Argument of type '{ permissions: never[]; userId: string; tenantId: string; membershipId: string; }' is not assignable to parameter of type 'StaffContext'.
+  Property 'user' is missing in type '{ permissions: never[]; userId: string; tenantId: string; membershipId: string; }' but required in type 'StaffContext'.
+src/modules/delivery/application/staff-dto.ts(4,36): error TS2339: Property 'task' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/modules/notifications/application/outbox-processor.ts(36,11): error TS2322: Type 'string | null' is not assignable to type 'string'.
+  Type 'null' is not assignable to type 'string'.
+src/modules/notifications/application/outbox-processor.ts(37,32): error TS2339: Property 'recipientHash' does not exist on type '{ createdAt: Date; id: string; eventType: string; status: string; conversationId: string | null; aggregateId: string; purpose: string | null; payloadVersion: string; payload: JsonValue; attemptCount: number; nextAttemptAt: Date; publishedAt: Date | null; lastFailureCat: string | null; }'.
+src/modules/workforce/application/assignment-service.ts(26,9): error TS2353: Object literal may only specify known properties, and 'taskId' does not exist in type '(Without<WorkAssignmentCreateInput, WorkAssignmentUncheckedCreateInput> & WorkAssignmentUncheckedCreateInput) | (Without<...> & WorkAssignmentCreateInput)'.
+test/accessibility.test.tsx(8,25): error TS2307: Cannot find module '@/app/(auth)/book/form' or its corresponding type declarations.
+test/auth-block-postgres.test.ts(125,48): error TS2353: Object literal may only specify known properties, and 'redirectUri' does not exist in type 'GenerateUrlOptions'.
+test/auth-block-postgres.test.ts(129,70): error TS2353: Object literal may only specify known properties, and 'redirectUri' does not exist in type 'VerifyCallbackOptions'.
+test/form-a11y.test.tsx(5,25): error TS2307: Cannot find module '@/app/(auth)/book/form' or its corresponding type declarations.

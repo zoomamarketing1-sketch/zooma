@@ -33,8 +33,8 @@ export class OutboxProcessor {
         const payload = decryptOutboxPayload(encrypted, {
           eventId: event.id,
           eventType: event.eventType,
-          purpose: event.purpose,
-          recipientHash: event.recipientHash
+          purpose: event.purpose || '',
+          recipientHash: event.aggregateId
         }) as OutboxPayload
         
         const result = await provider.send({

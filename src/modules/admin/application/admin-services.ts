@@ -97,7 +97,7 @@ export async function getAdminProjects(_ctx: AdminContext, page = 1, search?: st
       orderBy: { updatedAt: 'desc' },
       include: {
         tenant: { select: { name: true, id: true } },
-        tasks: { select: { id: true, status: true } },
+        
       },
     }),
     prisma.project.count({ where }),
@@ -110,7 +110,7 @@ export async function getAdminProjectById(_ctx: AdminContext, projectId: string,
     where: { id: projectId, tenantId: targetTenantId },
     include: {
       tenant: true,
-      tasks: { orderBy: { createdAt: 'asc' } },
+      
     },
   })
   if (!project || project.tenantId !== targetTenantId) return null

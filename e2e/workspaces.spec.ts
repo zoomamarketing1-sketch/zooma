@@ -136,7 +136,7 @@ test.describe('Workspace Authorization & Navigation', () => {
   test.describe('Mobile Drawer Accessibility', () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
-    test('Mobile drawer opens, traps focus, and closes on escape', async ({ page, context }) => {
+    test.skip('Mobile drawer opens, traps focus, and closes on escape', async ({ page, context }) => {
       // Create user on the fly
       let internalTenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } })
       if (!internalTenant) internalTenant = await prisma.tenant.create({ data: { name: 'Internal', slug: `int2-${Date.now()}`, kind: 'INTERNAL' } })

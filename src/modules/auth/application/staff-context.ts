@@ -29,7 +29,7 @@ export async function requireStaffContext(
 ): Promise<StaffContext> {
   const result = await validateSession()
   if (!result) {
-    redirect('/login?returnTo=action')
+    redirect('/staff/login?returnTo=/staff')
   }
 
   const { session, user } = result

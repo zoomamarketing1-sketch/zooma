@@ -1,10 +1,10 @@
 import { prisma } from '@/lib/db/prisma'
 
 export async function getStaffDashboardData(tenantId: string, userId: string) {
-  const activeTasks = await prisma.task.findMany({
+  const activeTickets = await prisma.ticket.findMany({
     where: { 
       status: { in: ['TODO', 'IN_PROGRESS'] }, 
-      project: { tenantId }
+      tenantId
     },
     take: 10,
     orderBy: { createdAt: 'asc' }
@@ -16,7 +16,7 @@ export async function getStaffDashboardData(tenantId: string, userId: string) {
     orderBy: { dueDate: 'asc' }
   })
 
-  return { activeTasks, pendingDeliverables }
+  return { activeTickets, pendingDeliverables }
 }
 
 export async function getReviewDashboardData(tenantId: string) {

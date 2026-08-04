@@ -32,18 +32,18 @@ export async function markBriefReady(ctx: StaffContext, briefId: string) {
       }
     })
 
-    // Also activate or create a Task if needed (for simplicity, we create a generic task if one doesn't exist)
-    const existingTask = await tx.task.findFirst({
-      where: { projectId: brief.projectId, title: `Deliverable: ${brief.title}` }
+    // Also activate or create a Ticket if needed (for simplicity, we create a generic ticket if one doesn't exist)
+    const existingTicket = await tx.ticket.findFirst({
+      where: { subject: `Deliverable: ${brief.title}` }
     })
 
-    if (!existingTask) {
-      await tx.task.create({
+    if (!existingTicket) {
+      await tx.ticket.create({
         data: {
-          title: `Deliverable: ${brief.title}`,
-          description: `Deliverable based on brief: ${brief.title}`,
+          subject: `Deliverable: ${brief.title}`,
+          
           status: 'OPEN',
-          projectId: brief.projectId,
+          
           tenantId: ctx.tenantId
         }
       })

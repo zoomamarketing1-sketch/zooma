@@ -56,19 +56,9 @@ export async function loginSalesAction(prevState: LoginState, formData: FormData
       destination = getSafeWorkspaceReturnPath('SALES', returnTo);
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : ""
-    if (message === "Invalid credentials") {
-      return { success: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" }
-    }
-    if (message.includes("Access denied")) {
-      return { success: false, message: "ليس لديك صلاحية الدخول لهذه المساحة" }
-    }
-    if (message.includes("USER_INACTIVE")) {
-      return { success: false, message: "تم تعليق حسابك مؤقتاً. يرجى المحاولة لاحقاً." }
-    }
     const correlationId = crypto.randomUUID()
     console.error(`[Sales-Login-Action] Error [${correlationId}]:`, err)
-    return { success: false, message: `حدث خطأ. يرجى المحاولة مرة أخرى. رمز التتبع: ${correlationId}` }
+    return { success: false, message: "تعذر تسجيل الدخول باستخدام هذه البيانات." }
   }
 
   if (mfaToken) {

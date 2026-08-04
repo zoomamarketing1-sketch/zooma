@@ -91,6 +91,8 @@ export class UpstashRateLimiter implements RateLimiter {
   }
 }
 
+let inMemoryInstance: InMemoryRateLimiter | null = null
+
 export function createRateLimiter(): RateLimiter {
   const env = process.env.APP_ENV || process.env.NODE_ENV
   const provider = ServerEnv.RATE_LIMIT_PROVIDER
@@ -103,7 +105,10 @@ export function createRateLimiter(): RateLimiter {
   }
 
   if (process.env.USE_IN_MEMORY_RATE_LIMITER === 'true' || env === 'test' || env === 'development') {
-    return new InMemoryRateLimiter()
+    if (!inMemoryInstance) {
+      inMemoryInstance = new InMemoryRateLimiter()
+    }
+    return inMemoryInstance
   }
 
   throw new Error('RATE_LIMIT_CONFIGURATION_ERROR: No valid rate limiter could be configured.')

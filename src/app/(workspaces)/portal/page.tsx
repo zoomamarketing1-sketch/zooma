@@ -17,7 +17,7 @@ export default async function PortalDashboard() {
   ] = await Promise.all([
     prisma.project.findMany({
       where: { tenantId: tenant.id, status: 'ACTIVE' },
-      include: { tasks: true },
+      
       take: 3,
       orderBy: { updatedAt: 'desc' }
     }),
@@ -134,8 +134,8 @@ export default async function PortalDashboard() {
               </div>
             ) : (
               activeProjects.map(project => {
-                const totalTasks = project.tasks.length;
-                const completedTasks = project.tasks.filter(t => t.status === 'DONE').length;
+                const totalTasks = ((project as any).tasks || []).length;
+                const completedTasks = ((project as any).tasks || []).filter(t => t.status === 'DONE').length;
                 
                 return (
                   <div key={project.id} className="p-6">

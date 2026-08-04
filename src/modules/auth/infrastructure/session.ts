@@ -2,7 +2,6 @@ import { cookies } from 'next/headers'
 import { createHash, randomBytes } from 'crypto'
 import { prisma } from '@/lib/db/prisma'
 
-const SESSION_COOKIE_NAME = 'zooma_session'
 const SESSION_EXPIRATION_DAYS = 7
 
 function hashToken(token: string): string {
@@ -23,7 +22,7 @@ export async function createSession(userId: string) {
   })
 
   const cookieStore = await cookies()
-  cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
+  cookieStore.set(process.env.NODE_ENV === 'production' ? '__Host-zooma_session' : 'zooma_session', rawToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -36,7 +35,7 @@ export async function createSession(userId: string) {
 
 export async function validateSession() {
   const cookieStore = await cookies()
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value
+  const rawToken = cookieStore.get('__Host-zooma_session')?.value || cookieStore.get('zooma_session')?.value
 
   if (!rawToken) return null
 
@@ -58,7 +57,7 @@ export async function validateSession() {
 
 export async function invalidateSession() {
   const cookieStore = await cookies()
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value
+  const rawToken = cookieStore.get('__Host-zooma_session')?.value || cookieStore.get('zooma_session')?.value
 
   if (rawToken) {
     const hashedToken = hashToken(rawToken)
@@ -67,7 +66,8 @@ export async function invalidateSession() {
     })
   }
 
-  cookieStore.delete(SESSION_COOKIE_NAME)
+  cookieStore.delete('__Host-zooma_session')
+  cookieStore.delete('zooma_session')
 }
 
 export async function invalidateAllUserSessions(userId: string) {

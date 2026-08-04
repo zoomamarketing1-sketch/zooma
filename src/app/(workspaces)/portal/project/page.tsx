@@ -8,11 +8,7 @@ export default async function ProjectPage() {
   // Fetch all projects for the tenant
   const projects = await prisma.project.findMany({
     where: { tenantId: tenant.id },
-    include: {
-      tasks: {
-        orderBy: { createdAt: 'asc' }
-      }
-    },
+
     orderBy: { createdAt: 'desc' }
   })
 
@@ -57,11 +53,11 @@ export default async function ProjectPage() {
               <div className="p-6">
                 <h3 className="text-lg font-semibold text-neutral-900 mb-4">المهام والمراحل</h3>
                 
-                {project.tasks.length === 0 ? (
+                {(project as any).tasks?.length === 0 ? (
                   <p className="text-sm text-neutral-500">لا توجد مهام مدرجة بعد.</p>
                 ) : (
                   <div className="relative border-r-2 border-neutral-100 pr-6 space-y-6 mr-3">
-                    {project.tasks.map((task, _index) => (
+                    {(project as any).tasks?.map((task: any, _index: number) => (
                       <div key={task.id} className="relative">
                         <div className="absolute -right-[35px] bg-white rounded-full">
                           {task.status === 'DONE' ? (

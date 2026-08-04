@@ -12,15 +12,13 @@ export default async function StaffTasksDashboard() {
 
   // Find all tasks assigned to the current staff member
   const assignments = await prisma.workAssignmentMember.findMany({
-    where: { employeeId: ctx.userId, assignment: { taskId: { not: null }, status: 'ACTIVE' } },
+    where: { employeeId: ctx.userId, assignment: { ticketId: { not: null }, status: 'ACTIVE' } },
     include: {
       assignment: {
         include: {
-          task: {
+          ticket: {
             include: {
-              project: true,
-              checklists: true,
-              blockers: true
+              
             }
           }
         }
@@ -28,7 +26,7 @@ export default async function StaffTasksDashboard() {
     }
   })
 
-  const tasks = assignments.map(a => a.assignment.task).filter(Boolean)
+  const tasks = assignments.map(a => a.assignment.ticket).filter(Boolean)
 
   return (
     <div className="p-8 min-h-screen bg-neutral-50 dark:bg-neutral-900">

@@ -31,7 +31,7 @@ vi.mock('@/modules/security/application/audit-service', () => ({
 }))
 
 test('submitDeliverableForInternalReview - fails on missing permission', async () => {
-  const ctx = { permissions: [], userId: 'u1', tenantId: 't1', membershipId: 'm1' }
+  const ctx = { permissions: [], userId: 'u1', tenantId: 't1', user: { id: "u", email: "e", name: "", avatarUrl: "" }, membershipId: 'm1' }
   await expect(submitDeliverableForInternalReview(ctx, 'd1', 1, 1)).rejects.toThrow('Unauthorized')
 })
 

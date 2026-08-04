@@ -48,7 +48,7 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
       }
     }
 
-    const internalTenantId = ServerEnv.ZOOMA_INTERNAL_TENANT_ID || process.env.ZOOMA_INTERNAL_TENANT_ID
+    const internalTenantId = (ServerEnv as any).ZOOMA_INTERNAL_TENANT_ID || process.env.ZOOMA_INTERNAL_TENANT_ID
     if (!internalTenantId) {
       console.error("SYSTEM_CONFIGURATION_ERROR: Missing ZOOMA_INTERNAL_TENANT_ID")
       return { success: false, message: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً." }

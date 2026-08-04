@@ -14,7 +14,7 @@ export async function getStaffDashboard(userId: string) {
     },
     include: {
       project: { select: { id: true, name: true, status: true, tenant: { select: { name: true } } } },
-      task: { select: { id: true, title: true, status: true, projectId: true } },
+      ticket: { select: { id: true, subject: true, status: true } },
       conversation: { select: { id: true, subject: true, status: true } },
     },
     take: 50, // pagination limit
@@ -22,7 +22,7 @@ export async function getStaffDashboard(userId: string) {
   })
 
   const projects = assignments.filter(a => a.project).map(a => a.project!)
-  const tasks = assignments.filter(a => a.task).map(a => a.task!)
+  const tickets = assignments.filter(a => a.ticket).map(a => a.ticket!)
   const conversations = assignments.filter(a => a.conversation).map(a => a.conversation!)
 
   // Fetch notifications
@@ -34,7 +34,7 @@ export async function getStaffDashboard(userId: string) {
 
   return {
     projects,
-    tasks,
+    tickets,
     conversations,
     notifications,
   }
@@ -54,17 +54,17 @@ export async function getDesignerDashboard(userId: string) {
     },
     include: {
       project: { select: { id: true, name: true, status: true, tenant: { select: { name: true } } } },
-      task: { select: { id: true, title: true, status: true, projectId: true } },
+      ticket: { select: { id: true, subject: true, status: true } },
     },
     take: 50,
     orderBy: { updatedAt: 'desc' }
   })
 
   const projects = assignments.filter(a => a.project).map(a => a.project!)
-  const tasks = assignments.filter(a => a.task).map(a => a.task!)
+  const tickets = assignments.filter(a => a.ticket).map(a => a.ticket!)
 
   return {
     projects,
-    tasks,
+    tickets,
   }
 }

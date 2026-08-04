@@ -27,7 +27,7 @@ export async function requireSalesContext(
 ): Promise<SalesContext> {
   const result = await validateSession()
   if (!result) {
-    redirect('/login?returnTo=action')
+    redirect('/sales/login?returnTo=/sales')
   }
 
   const { session, user } = result
