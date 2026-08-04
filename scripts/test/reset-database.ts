@@ -42,7 +42,6 @@ export async function resetVerifiedTestDatabase(prismaClient: PrismaClient, suit
     prismaClient.conversationMessage.deleteMany({}),
     prismaClient.conversation.deleteMany({}),
     
-    prismaClient.task.deleteMany({}),
     prismaClient.projectMember.deleteMany({}),
     prismaClient.project.deleteMany({}),
     prismaClient.quoteItem.deleteMany({}),
