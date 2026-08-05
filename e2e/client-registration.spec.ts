@@ -45,7 +45,12 @@ test.describe('Client Registration', () => {
     await expect(page.locator('h2')).toContainText('تحقق من بريدك الإلكتروني', { timeout: 30000 })
 
     // Retrieve OTP
-    await expect.poll(() => getOtpForEmail(uniqueEmail), { timeout: 30000 }).toBeTruthy()
+    await expect.poll(async () => {
+      await page.request.get('/api/internal/cron/outbox-processor', {
+        headers: { Authorization: `Bearer ${process.env.CRON_SECRET || 'test_cron_secret'}` }
+      })
+      return getOtpForEmail(uniqueEmail)
+    }, { timeout: 30000 }).toBeTruthy()
     const otpData = getOtpForEmail(uniqueEmail)
     if (fs.existsSync(otpData!.filePath)) fs.unlinkSync(otpData!.filePath)
     

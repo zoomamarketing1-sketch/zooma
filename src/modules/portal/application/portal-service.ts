@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma';
-import { PortalDtoMapper, ClientPortalProjectDto, ClientPortalInvoiceDto, ClientPortalSubscriptionDto, ClientPortalPackageDto, ClientPortalWebsiteDto } from './portal-dto-mapper';
+import { PortalDtoMapper, ClientPortalProjectDto } from './portal-dto-mapper';
 
 export class PortalService {
   static async getPortalDashboardData(tenantId: string) {

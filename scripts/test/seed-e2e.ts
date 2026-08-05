@@ -16,6 +16,14 @@ async function main() {
   await assertSafeTestDatabase(prisma, suite, runId);
   console.log(`Starting E2E seed for run: ${runId}`);
 
+  const existingAdmin = await prisma.user.findFirst({
+    where: { email: `admin_${runId}@demo.zooma.local` }
+  });
+  if (existingAdmin) {
+    console.log(`Database already seeded for run: ${runId}. Skipping.`);
+    return;
+  }
+
   // Canonical Roles
   const ownerRole = await prisma.role.findFirst({ where: { name: 'CLIENT_OWNER' } });
   const memberRole = await prisma.role.findFirst({ where: { name: 'CLIENT_MEMBER' } });
@@ -33,7 +41,12 @@ async function main() {
   });
 
   // Internal Tenant
-  let zoomaTenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } });
+  let zoomaTenant = process.env.ZOOMA_INTERNAL_TENANT_ID 
+    ? await prisma.tenant.findUnique({ where: { id: process.env.ZOOMA_INTERNAL_TENANT_ID } })
+    : null;
+  if (!zoomaTenant) {
+    zoomaTenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } });
+  }
   if (!zoomaTenant) {
     zoomaTenant = await prisma.tenant.create({
       data: { name: 'ZOOMA Internal (Demo)', slug: `zooma-internal-${runId}`, kind: 'INTERNAL' }

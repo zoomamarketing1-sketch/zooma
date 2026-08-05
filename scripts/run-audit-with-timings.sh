@@ -28,11 +28,13 @@ log_stage "pnpm prisma validate" pnpm prisma validate
 log_stage "pnpm prisma generate" pnpm prisma generate
 
 export DATABASE_URL="$VITEST_DATABASE_URL"
+export DIRECT_URL="$VITEST_DATABASE_URL"
 log_stage "migrate deploy vitest" pnpm prisma migrate deploy
 log_stage "migrate status vitest" pnpm prisma migrate status
 log_stage "init marker vitest" env APP_ENV=test ALLOW_TEST_DATABASE_MARKER_INIT=true pnpm tsx scripts/test/init-marker.ts
 
 export DATABASE_URL="$PLAYWRIGHT_DATABASE_URL"
+export DIRECT_URL="$PLAYWRIGHT_DATABASE_URL"
 log_stage "migrate deploy playwright" pnpm prisma migrate deploy
 log_stage "migrate status playwright" pnpm prisma migrate status
 log_stage "init marker playwright" env APP_ENV=test ALLOW_TEST_DATABASE_MARKER_INIT=true pnpm tsx scripts/test/init-marker.ts
@@ -51,11 +53,13 @@ echo "Generated TEST_RUN_ID: $RUN_ID"
 export TEST_RUN_ID="$RUN_ID"
 
 export DATABASE_URL="$VITEST_DATABASE_URL"
+export DIRECT_URL="$VITEST_DATABASE_URL"
 log_stage "Vitest reset" env APP_ENV=test TEST_SUITE=vitest ALLOW_TEST_DATABASE_RESET=true pnpm tsx scripts/test/reset-database.ts
 log_stage "Vitest seed" env APP_ENV=test pnpm prisma db seed
 log_stage "Vitest" env APP_ENV=test TEST_SUITE=vitest pnpm vitest run
 
 export DATABASE_URL="$PLAYWRIGHT_DATABASE_URL"
+export DIRECT_URL="$PLAYWRIGHT_DATABASE_URL"
 log_stage "Playwright reset" env APP_ENV=test TEST_SUITE=playwright ALLOW_TEST_DATABASE_RESET=true pnpm tsx scripts/test/reset-database.ts
 log_stage "Playwright seed" env APP_ENV=test pnpm prisma db seed
 log_stage "E2E seed" env APP_ENV=test TEST_SUITE=playwright pnpm tsx scripts/test/seed-e2e.ts

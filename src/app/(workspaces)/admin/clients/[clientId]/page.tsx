@@ -114,7 +114,7 @@ export default async function ClientOverviewPage({
           <h3 className="font-bold text-lg text-white mb-4 relative z-10">الاشتراك الحالي</h3>
           {client.subscriptions.length > 0 ? (
             <div className="relative z-10">
-              <div className="text-2xl font-bold text-white mb-1">{client.subscriptions[0].plan.name}</div>
+              <div className="text-2xl font-bold text-white mb-1">{client.subscriptions[0].plan?.name}</div>
               <div className="text-sm text-indigo-300 font-medium mb-4">الحالة: {client.subscriptions[0].status}</div>
               <div className="text-xs text-slate-400">
                 ينتهي في: {client.subscriptions[0].currentPeriodEnd ? new Date(client.subscriptions[0].currentPeriodEnd).toLocaleDateString('ar-SA') : 'N/A'}

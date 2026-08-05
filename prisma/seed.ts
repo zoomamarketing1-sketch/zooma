@@ -157,6 +157,35 @@ async function main() {
   console.log('Set ZOOMA_INTERNAL_TENANT_ID=' + zoomaTenant.id + ' in your .env');
   console.log('========================================\n');
 
+  // 4. Upsert Active Legal Documents
+  const termsDoc = await prisma.legalDocument.findFirst({
+    where: { documentType: 'TERMS_OF_SERVICE', version: '1.0.0' }
+  });
+  if (!termsDoc) {
+    await prisma.legalDocument.create({
+      data: {
+        documentType: 'TERMS_OF_SERVICE',
+        version: '1.0.0',
+        contentHtml: '<p>Terms of Service content</p>',
+        active: true
+      }
+    });
+  }
+
+  const privacyDoc = await prisma.legalDocument.findFirst({
+    where: { documentType: 'PRIVACY_POLICY', version: '1.0.0' }
+  });
+  if (!privacyDoc) {
+    await prisma.legalDocument.create({
+      data: {
+        documentType: 'PRIVACY_POLICY',
+        version: '1.0.0',
+        contentHtml: '<p>Privacy Policy content</p>',
+        active: true
+      }
+    });
+  }
+
   console.log('Canonical seed completed successfully!');
 }
 

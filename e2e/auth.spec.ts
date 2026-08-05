@@ -55,7 +55,12 @@ test.describe('Phase 6A: Identity & Authentication E2E', () => {
     await expect(page.locator('h2')).toContainText('تحقق من بريدك الإلكتروني', { timeout: 30000 })
 
     // 4. Retrieve OTP from test boundary
-    await expect.poll(() => getOtpForEmail(email), { timeout: 30000 }).toBeTruthy()
+    await expect.poll(async () => {
+      await page.request.get('/api/internal/cron/outbox-processor', {
+        headers: { Authorization: `Bearer ${process.env.CRON_SECRET || 'test_cron_secret'}` }
+      })
+      return getOtpForEmail(email)
+    }, { timeout: 30000 }).toBeTruthy()
     const otpData = getOtpForEmail(email)
     const otp = otpData!.otp
     
@@ -86,13 +91,21 @@ test.describe('Phase 6A: Identity & Authentication E2E', () => {
     await page.click('button[type="submit"]')
     
     // Wait for OTP
-    await expect.poll(() => getOtpForEmail(email), { timeout: 30000 }).toBeTruthy()
+    await expect.poll(async () => {
+      await page.request.get('/api/internal/cron/outbox-processor', {
+        headers: { Authorization: `Bearer ${process.env.CRON_SECRET || 'test_cron_secret'}` }
+      })
+      return getOtpForEmail(email)
+    }, { timeout: 30000 }).toBeTruthy()
     const regOtpData = getOtpForEmail(email)
     await page.fill('input[name="otpCode"]', regOtpData!.otp)
     await page.click('button[type="submit"]')
     await expect(page).toHaveURL(/\/portal/, { timeout: 30000 })
     
     if (fs.existsSync(regOtpData!.filePath)) fs.unlinkSync(regOtpData!.filePath)
+
+    // Clear cookies to simulate unauthenticated user for password reset
+    await page.context().clearCookies()
 
     // 1. Visit Forgot Password
     await page.goto('/forgot-password')
@@ -106,7 +119,12 @@ test.describe('Phase 6A: Identity & Authentication E2E', () => {
     await expect(page.locator('h2')).toContainText('تحقق من بريدك الإلكتروني', { timeout: 30000 })
 
     // 4. Get OTP
-    await expect.poll(() => getOtpForEmail(email), { timeout: 30000 }).toBeTruthy()
+    await expect.poll(async () => {
+      await page.request.get('/api/internal/cron/outbox-processor', {
+        headers: { Authorization: `Bearer ${process.env.CRON_SECRET || 'test_cron_secret'}` }
+      })
+      return getOtpForEmail(email)
+    }, { timeout: 30000 }).toBeTruthy()
     const resetOtpData = getOtpForEmail(email)
     const otp = resetOtpData!.otp
     expect(otp).toMatch(/^\d{6}$/)

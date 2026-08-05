@@ -24,6 +24,13 @@ export interface MailProvider {
 
 export class TestMailProvider implements MailProvider {
   async send(input: EmailSendInput): Promise<EmailSendResult> {
+    const toEmail = Array.isArray(input.to) ? input.to[0] : input.to;
+    const match = input.html.match(/OTP is ([a-zA-Z0-9]+)/) || 
+                  input.html.match(/هو:\s*([a-zA-Z0-9]+)/) ||
+                  input.html.match(/([0-9]{6})/);
+    if (match && toEmail) {
+      await this.sendOtp(toEmail, match[1]).catch(() => {});
+    }
     return { messageId: 'test-message-id-' + Date.now() };
   }
   

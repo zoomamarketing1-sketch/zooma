@@ -84,7 +84,7 @@ export default async function AdminClientsPage({
                         </div>
                       </td>
                       <td className="py-4 px-6 hidden md:table-cell">
-                        <span className="text-slate-300 font-medium">{activeSub?.plan.name || <span className="text-slate-500 italic">بدون اشتراك</span>}</span>
+                        <span className="text-slate-300 font-medium">{activeSub?.plan?.name || <span className="text-slate-500 italic">بدون اشتراك</span>}</span>
                       </td>
                       <td className="py-4 px-6 hidden lg:table-cell">
                         <div className="flex items-center gap-2 text-slate-400">

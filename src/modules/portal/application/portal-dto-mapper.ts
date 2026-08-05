@@ -56,11 +56,12 @@ export class PortalDtoMapper {
     };
   }
 
-  static toInvoiceDto(invoice: Invoice & { total: any }): ClientPortalInvoiceDto {
+  static toInvoiceDto(invoice: Invoice): ClientPortalInvoiceDto {
+    const divisor = invoice.currency === 'JOD' ? 1000 : 100;
     return {
       id: invoice.id,
-      number: invoice.number,
-      total: Number(invoice.total),
+      number: invoice.invoiceNumber || '',
+      total: invoice.totalMinor / divisor,
       currency: invoice.currency,
       status: invoice.status,
       dueDate: invoice.dueDate,

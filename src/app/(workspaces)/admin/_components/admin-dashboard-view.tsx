@@ -48,6 +48,14 @@ export function AdminDashboardView({ metrics, visibleStats, recentEvents }: Admi
     SERVICE_REQUEST_CREATED: 'طلب خدمة جديد',
   }
 
+  const IconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+    Building2,
+    FolderKanban,
+    CheckSquare,
+    HeadphonesIcon,
+    ScrollText,
+  }
+
   return (
     <motion.div 
       variants={containerVariants} 
@@ -72,7 +80,7 @@ export function AdminDashboardView({ metrics, visibleStats, recentEvents }: Admi
       {/* Metric Cards */}
       <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {visibleStats.map(stat => {
-          const Icon = stat.icon
+          const Icon = IconMap[stat.icon] || FolderKanban
           return (
             <Link key={stat.label} href={stat.href} className="block group">
               <motion.div 

@@ -233,7 +233,7 @@ export async function getAdminInvoices(_ctx: AdminContext, page = 1, status?: st
       orderBy: { dueDate: 'desc' },
       include: {
         tenant: { select: { name: true, id: true } },
-        items: true,
+        lines: true,
       },
     }),
     prisma.invoice.count({ where }),

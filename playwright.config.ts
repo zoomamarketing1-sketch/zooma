@@ -40,6 +40,9 @@ export default defineConfig({
     env: {
       APP_ENV: 'test',
       DATABASE_URL: process.env.DATABASE_URL || 'postgresql://zooma:zooma_password@localhost:5432/zooma_test?schema=public',
+      TEST_RUN_ID: testRunId,
+      TEST_WORKER_ID: 'playwright-server',
+      CRON_SECRET: process.env.CRON_SECRET || 'test_cron_secret',
     }
   },
 });

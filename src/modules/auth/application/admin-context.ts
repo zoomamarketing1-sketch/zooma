@@ -48,7 +48,7 @@ export async function requireAdminContext(options?: {
   }
 
   let internalTenantId = process.env.ZOOMA_INTERNAL_TENANT_ID;
-  if (!internalTenantId && process.env.APP_ENV === 'test') {
+  if (process.env.APP_ENV === 'test' || !internalTenantId) {
     const t = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } });
     if (t) internalTenantId = t.id;
   }

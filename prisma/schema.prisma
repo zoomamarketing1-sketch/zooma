@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -144,10 +144,10 @@ model LegalAcceptance {
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   legalDocumentId String
   legalDocument   LegalDocument @relation(fields: [legalDocumentId], references: [id], onDelete: Restrict)
-  ipAddress       String?       // Deprecated or masked in new implementations
+  ipAddress       String? // Deprecated or masked in new implementations
   userAgent       String?
   acceptedAt      DateTime      @default(now())
-  
+
   @@index([userId, legalDocumentId])
 }
 
@@ -432,6 +432,8 @@ model Tenant {
   deliverableFeedback DeliverableFeedback[]
 
   // Phase 7C Relations
+  UsagePeriod UsagePeriod[]
+  UsageEvent  UsageEvent[]
 }
 
 model Membership {
@@ -605,6 +607,8 @@ model ClientProfile {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   conversations Conversation[]
+  Subscription  Subscription[]
+  Invoice       Invoice[]
 
   @@index([tenantId])
 }
@@ -910,7 +914,7 @@ model TicketAssignment {
 }
 
 // ----------------------------------------------------------------------
-// BILLING
+// BILLING & COMMERCIAL OPERATIONS (PHASE 10)
 // ----------------------------------------------------------------------
 
 model Plan {
@@ -925,56 +929,275 @@ model Plan {
   subscriptions Subscription[]
 }
 
+model PackagePrice {
+  id               String                @id @default(cuid())
+  packageVersionId String
+  packageVersion   ServicePackageVersion @relation(fields: [packageVersionId], references: [id], onDelete: Cascade)
+  billingInterval  String // MONTHLY, QUARTERLY, ANNUAL, CUSTOM
+  currency         String // JOD, SAR
+  basePriceMinor   Int
+  setupFeeMinor    Int
+  taxPolicy        String // e.g. "STANDARD", "EXEMPT"
+  active           Boolean               @default(true)
+  createdAt        DateTime              @default(now())
+
+  @@unique([packageVersionId, billingInterval, currency])
+}
+
 model Subscription {
-  id                 String   @id @default(cuid())
+  id                 String                 @id @default(cuid())
   tenantId           String
-  tenant             Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  planId             String
-  plan               Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
-  status             String   @default("PENDING")
+  tenant             Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  clientId           String?
+  clientProfile      ClientProfile?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  packageVersionId   String?
+  packageVersion     ServicePackageVersion? @relation(fields: [packageVersionId], references: [id], onDelete: Restrict)
+  planId             String? // Keep for backwards compatibility
+  plan               Plan?                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  status             String                 @default("DRAFT") // DRAFT, TRIALING, ACTIVE, PAST_DUE, PAUSED, CANCEL_PENDING, CANCELLED, EXPIRED
+  billingInterval    String                 @default("MONTHLY")
+  currency           String                 @default("SAR")
+  startedAt          DateTime               @default(now())
   currentPeriodStart DateTime
   currentPeriodEnd   DateTime
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  renewalAt          DateTime?
+  trialEndsAt        DateTime?
+  pausedAt           DateTime?
+  cancelAtPeriodEnd  Boolean                @default(false)
+  cancelledAt        DateTime?
+  endedAt            DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  terms         SubscriptionTerm[]
+  changes       SubscriptionChange[]
+  pauses        SubscriptionPause[]
+  cancellations SubscriptionCancellation[]
+  renewals      SubscriptionRenewal[]
+  usagePeriods  UsagePeriod[]
+  invoices      Invoice[]
+  UsageEvent    UsageEvent[]
 
   @@index([tenantId])
+}
+
+model SubscriptionTerm {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  startDate      DateTime
+  endDate        DateTime
+  createdAt      DateTime     @default(now())
+}
+
+model SubscriptionChange {
+  id                       String       @id @default(cuid())
+  subscriptionId           String
+  subscription             Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  previousPackageVersionId String?
+  newPackageVersionId      String
+  changeType               String // ACTIVATION, UPGRADE, DOWNGRADE, RENEWAL, PAUSE, RESUME, CANCELLATION, PACKAGE_VERSION_MIGRATION
+  effectiveAt              DateTime
+  prorationPolicy          String // e.g. "PRORATED", "NONE"
+  reason                   String?
+  requestedByUserId        String?
+  approvedByUserId         String?
+  createdAt                DateTime     @default(now())
+}
+
+model SubscriptionPause {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  pausedAt       DateTime
+  resumedAt      DateTime?
+  reason         String?
+  createdAt      DateTime     @default(now())
+}
+
+model SubscriptionCancellation {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  cancelledAt    DateTime
+  reason         String?
+  effectiveAt    DateTime
+  createdAt      DateTime     @default(now())
+}
+
+model SubscriptionRenewal {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  renewedAt      DateTime
+  nextPeriodEnd  DateTime
+  createdAt      DateTime     @default(now())
+}
+
+model UsagePeriod {
+  id             String       @id @default(cuid())
+  tenantId       String
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  periodStart    DateTime
+  periodEnd      DateTime
+  status         String       @default("OPEN") // OPEN, CLOSED, FINALIZED
+  createdAt      DateTime     @default(now())
+  closedAt       DateTime?
+
+  metrics UsageMetric[]
+  events  UsageEvent[]
+
+  @@index([tenantId])
+}
+
+model UsageMetric {
+  id                String      @id @default(cuid())
+  usagePeriodId     String
+  usagePeriod       UsagePeriod @relation(fields: [usagePeriodId], references: [id], onDelete: Cascade)
+  limitKey          String
+  includedQuantity  Decimal     @db.Decimal(10, 2)
+  usedQuantity      Decimal     @default(0) @db.Decimal(10, 2)
+  reservedQuantity  Decimal     @default(0) @db.Decimal(10, 2)
+  remainingQuantity Decimal     @db.Decimal(10, 2)
+  overageQuantity   Decimal     @default(0) @db.Decimal(10, 2)
+  unit              String      @default("UNIT")
+  lastCalculatedAt  DateTime    @default(now())
+
+  adjustments UsageAdjustment[]
+
+  @@unique([usagePeriodId, limitKey])
+}
+
+model UsageEvent {
+  id              String       @id @default(cuid())
+  tenantId        String
+  tenant          Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscriptionId  String
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  usagePeriodId   String
+  usagePeriod     UsagePeriod  @relation(fields: [usagePeriodId], references: [id], onDelete: Cascade)
+  limitKey        String
+  quantity        Decimal      @db.Decimal(10, 2)
+  sourceType      String // SOCIAL_POST, DESIGN_REQUEST, SUPPORT_TICKET, REVISION, FILE_STORAGE, TEAM_SEAT, MANUAL_ADJUSTMENT
+  sourceId        String?
+  idempotencyKey  String       @unique
+  occurredAt      DateTime     @default(now())
+  createdByUserId String?
+  createdAt       DateTime     @default(now())
+
+  @@index([tenantId, limitKey])
+}
+
+model UsageAdjustment {
+  id               String      @id @default(cuid())
+  usageMetricId    String
+  usageMetric      UsageMetric @relation(fields: [usageMetricId], references: [id], onDelete: Cascade)
+  quantityDelta    Decimal     @db.Decimal(10, 2)
+  reason           String
+  adjustedByUserId String
+  createdAt        DateTime    @default(now())
 }
 
 model Invoice {
-  id        String    @id @default(cuid())
-  tenantId  String
-  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  number    String    @unique
-  total     Decimal   @db.Decimal(10, 2)
-  currency  String    @default("SAR")
-  status    String    @default("DRAFT")
-  dueDate   DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id             String         @id @default(cuid())
+  tenantId       String
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  clientId       String?
+  clientProfile  ClientProfile? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  subscriptionId String?
+  subscription   Subscription?  @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  invoiceNumber  String?        @unique
+  number         String         @default("") // Backwards compatibility
+  total          Decimal        @default(0) @db.Decimal(10, 2) // Backwards compatibility
+  currency       String         @default("SAR")
+  status         String         @default("DRAFT") // DRAFT, FINALIZED, SENT, PARTIALLY_PAID, PAID, OVERDUE, VOID, CANCELLED
+  issueDate      DateTime       @default(now())
+  dueDate        DateTime?
+  subtotalMinor  Int            @default(0)
+  discountMinor  Int            @default(0)
+  taxMinor       Int            @default(0)
+  totalMinor     Int            @default(0)
+  paidMinor      Int            @default(0)
+  balanceMinor   Int            @default(0)
+  finalizedAt    DateTime?
+  sentAt         DateTime?
+  paidAt         DateTime?
+  voidedAt       DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
-  items    InvoiceItem[]
-  payments PaymentRecord[]
+  lines         InvoiceLineItem[]
+  payments      InvoicePayment[]
+  adjustments   InvoiceAdjustment[]
+  statusHistory InvoiceStatusHistory[]
 
   @@index([tenantId])
 }
 
-model InvoiceItem {
-  id          String  @id @default(cuid())
-  invoiceId   String
-  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  description String
-  amount      Decimal @db.Decimal(10, 2)
+model InvoiceLineItem {
+  id             String    @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  type           String // SUBSCRIPTION, SETUP_FEE, OVERAGE, DISCOUNT, TAX, CUSTOM_SERVICE, CREDIT, ADJUSTMENT
+  descriptionAr  String
+  descriptionEn  String
+  quantity       Int       @default(1)
+  unitPriceMinor Int
+  subtotalMinor  Int
+  taxMinor       Int       @default(0)
+  totalMinor     Int
+  amount         Decimal   @default(0) @db.Decimal(10, 2) // Backwards compatibility
+  sourceType     String?
+  sourceId       String?
+  periodStart    DateTime?
+  periodEnd      DateTime?
+  createdAt      DateTime  @default(now())
 }
 
-model PaymentRecord {
-  id              String   @id @default(cuid())
-  invoiceId       String
-  invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-  amount          Decimal  @db.Decimal(10, 2)
-  currency        String   @default("SAR")
-  providerEventId String?  @unique
-  status          String   @default("COMPLETED")
-  createdAt       DateTime @default(now())
+model InvoicePayment {
+  id               String   @id @default(cuid())
+  invoiceId        String
+  invoice          Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountMinor      Int
+  currency         String
+  method           String // CASH, CLICK, BANK_TRANSFER, MANUAL
+  reference        String
+  paidAt           DateTime
+  recordedByUserId String
+  status           String   @default("COMPLETED")
+  createdAt        DateTime @default(now())
+}
+
+model InvoiceAdjustment {
+  id               String   @id @default(cuid())
+  invoiceId        String
+  invoice          Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountMinor      Int
+  reason           String
+  adjustedByUserId String
+  createdAt        DateTime @default(now())
+}
+
+model InvoiceStatusHistory {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  status    String
+  changedBy String?
+  reason    String?
+  createdAt DateTime @default(now())
+}
+
+model InvoiceSequence {
+  id        String   @id @default(cuid())
+  scope     String // e.g. "INV-YYYY"
+  current   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([scope])
 }
 
 model Commission {
@@ -1316,6 +1539,8 @@ model ServicePackageVersion {
 
   entitlements ServicePackageEntitlement[]
   assignments  ClientPackageAssignment[]
+  PackagePrice PackagePrice[]
+  Subscription Subscription[]
 
   @@unique([packageId, versionNumber])
 }
