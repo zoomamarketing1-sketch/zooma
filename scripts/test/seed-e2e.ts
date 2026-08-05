@@ -109,7 +109,7 @@ async function main() {
   const staticOwner = await prisma.user.upsert({
     where: { email: `owner_a@clienta.zooma.local` },
     create: { email: `owner_a@clienta.zooma.local`, name: 'Owner A Static', passwordCredential: { create: { passwordHash: hashed } } },
-    update: {}
+    update: { passwordCredential: { upsert: { create: { passwordHash: hashed }, update: { passwordHash: hashed } } } }
   });
   
   const existingMembership = await prisma.membership.findFirst({
@@ -226,6 +226,19 @@ async function main() {
   fs.writeFileSync(fixturePath, JSON.stringify(fixtures, null, 2));
 
   console.log(`E2E Seed complete. Fixtures saved to ${fixturePath}`);
+  // Ensure static member_a exists for tests
+  const staticMember = await prisma.user.upsert({
+    where: { email: `member_a@clienta.zooma.local` },
+    create: { email: `member_a@clienta.zooma.local`, name: 'Member A Static', passwordCredential: { create: { passwordHash: hashed } } },
+    update: { passwordCredential: { upsert: { create: { passwordHash: hashed }, update: { passwordHash: hashed } } } }
+  });
+  
+  const existingMemberMembership = await prisma.membership.findFirst({
+    where: { userId: staticMember.id, tenantId: clientATenant.id }
+  });
+  if (!existingMemberMembership) {
+    await prisma.membership.create({ data: { userId: staticMember.id, tenantId: clientATenant.id, roles: { create: { roleId: memberRole.id } } } });
+  }
 }
 
 main().catch((err) => {

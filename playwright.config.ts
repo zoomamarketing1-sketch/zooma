@@ -39,6 +39,7 @@ export default defineConfig({
     timeout: 120 * 1000,
     env: {
       APP_ENV: 'test',
+      DATABASE_URL: process.env.DATABASE_URL || 'postgresql://zooma:zooma_password@localhost:5432/zooma_test?schema=public',
     }
   },
 });
