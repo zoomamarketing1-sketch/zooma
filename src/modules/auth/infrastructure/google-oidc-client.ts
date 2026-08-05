@@ -41,8 +41,8 @@ export class RealGoogleOidcClient implements GoogleOidcClient {
     const redirectUri = ServerEnv.GOOGLE_REDIRECT_URI
     
     if (!clientId || !clientSecret || !redirectUri) {
-      const err = new Error('GOOGLE_CONFIGURATION_ERROR')
-      ;(err as any).code = 'GOOGLE_CONFIGURATION_ERROR'
+      const err = new Error('SYSTEM_CONFIGURATION_ERROR: Missing Google credentials while GOOGLE_AUTH_ENABLED is true')
+      ;(err as any).code = 'SYSTEM_CONFIGURATION_ERROR'
       throw err
     }
     

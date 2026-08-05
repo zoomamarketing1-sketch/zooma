@@ -24,7 +24,7 @@ describe('Login Action Logic', () => {
     const state = await requestMagicLink({ success: false, message: '' }, formData)
 
     expect(state.success).toBe(true)
-    expect(state.message).toContain('إذا كانت البيانات صالحة') // Generic
+    expect(state.message).toContain('إذا كان هذا البريد مسجلاً، ستصلك تعليمات الدخول خلال دقيقة.') // Generic
 
     const tokens = await prisma.magicLinkToken.findMany({ where: { userId: user.id } })
     expect(tokens.length).toBe(1)
@@ -37,7 +37,7 @@ describe('Login Action Logic', () => {
     const state = await requestMagicLink({ success: false, message: '' }, formData)
 
     expect(state.success).toBe(true)
-    expect(state.message).toContain('إذا كانت البيانات صالحة') // Generic
+    expect(state.message).toContain('إذا كان هذا البريد مسجلاً، ستصلك تعليمات الدخول خلال دقيقة.') // Generic
 
     const tokens = await prisma.magicLinkToken.findMany()
     expect(tokens.length).toBe(0)

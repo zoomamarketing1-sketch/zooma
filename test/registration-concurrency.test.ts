@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { startRegistration, completeRegistration } from '../src/modules/auth/application/registration-service'
 import { clearTestMailbox, getCapturedOtp } from './test-mail-helper'
+import crypto from 'crypto'
 
 process.env.APP_ENV = 'test'
 process.env.TEST_RUN_ID = 'concurrency-run'
@@ -23,6 +24,17 @@ describe('Registration Concurrency Proof', () => {
         }
       })
     }
+    
+    await globalPrisma.legalDocument.upsert({
+      where: { documentType_version: { documentType: 'TERMS_OF_SERVICE', version: '1.0' } },
+      create: { documentType: 'TERMS_OF_SERVICE', version: '1.0', contentHtml: 'Terms', active: true, publishedAt: new Date() },
+      update: { active: true }
+    })
+    await globalPrisma.legalDocument.upsert({
+      where: { documentType_version: { documentType: 'PRIVACY_POLICY', version: '1.0' } },
+      create: { documentType: 'PRIVACY_POLICY', version: '1.0', contentHtml: 'Privacy', active: true, publishedAt: new Date() },
+      update: { active: true }
+    })
     
     // Ensure CLIENT_OWNER role exists
     const role = await globalPrisma.role.findFirst({ where: { name: 'CLIENT_OWNER' } })
@@ -63,7 +75,7 @@ describe('Registration Concurrency Proof', () => {
     
     const rolesBefore = await globalPrisma.role.count()
 
-    const otp = getCapturedOtp(email)
+    const otp = await getCapturedOtp(email)
     expect(otp).toBeDefined()
 
     // Create two completely independent Prisma clients to guarantee separate DB connections
@@ -163,13 +175,14 @@ describe('Registration Concurrency Proof', () => {
     }, '127.0.0.1', 'TestRunner')
     
     const challengeId = startRes.challengeId
-    const otp = getCapturedOtp(email)
+    const otp = await getCapturedOtp(email)
     expect(otp).toBeDefined()
 
     // We intentionally rename the CLIENT_OWNER role temporarily to force a failure
+    const hiddenName = `CLIENT_OWNER_HIDDEN_${crypto.randomUUID().substring(0, 8)}`
     await globalPrisma.role.updateMany({
       where: { name: 'CLIENT_OWNER' },
-      data: { name: 'CLIENT_OWNER_HIDDEN' }
+      data: { name: hiddenName }
     })
 
     const prisma1 = new PrismaClient()
@@ -181,7 +194,7 @@ describe('Registration Concurrency Proof', () => {
 
     // Restore role
     await globalPrisma.role.updateMany({
-      where: { name: 'CLIENT_OWNER_HIDDEN' },
+      where: { name: hiddenName },
       data: { name: 'CLIENT_OWNER' }
     })
 

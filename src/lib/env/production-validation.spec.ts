@@ -94,11 +94,12 @@ describe('Production Environment Validation', () => {
 
   it('fails if InMemoryRateLimiter is used', () => {
     getValidEnv()
+    process.env.RATE_LIMIT_PROVIDER = 'memory'
     expect(() => validateProductionEnvironment(
       new S3StorageProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */,
 
       new ResendMailProvider() as any /* eslint-disable-line @typescript-eslint/no-explicit-any */
-    )).toThrow(/Production cannot use InMemoryRateLimiter/)
+    )).toThrow(/RATE_LIMIT_CONFIGURATION_ERROR/)
   })
 
   it('fails if DevelopmentMailProvider is used', () => {

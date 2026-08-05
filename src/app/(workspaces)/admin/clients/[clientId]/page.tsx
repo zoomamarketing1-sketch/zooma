@@ -1,153 +1,132 @@
 import { requireAdminContext } from "@/modules/auth/application/admin-context"
-import { getAdminClientById } from "@/modules/admin/application/admin-services"
-import { notFound } from "next/navigation"
+import { getClientDetails } from "@/modules/clients/application/client-service"
+import { FolderKanban, Users, Receipt, LifeBuoy, CreditCard } from "lucide-react"
 import Link from "next/link"
-import { ChevronRight, Building2, Users, FolderKanban, HeadphonesIcon, ScrollText } from "lucide-react"
 
-export const metadata = { title: "تفاصيل العميل | ZOOMA Admin" }
-
-const invoiceStatusMap: Record<string, { label: string; class: string }> = {
-  PAID: { label: 'مدفوعة', class: 'text-green-400 bg-green-500/10 border-green-500/20' },
-  PENDING: { label: 'معلقة', class: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
-  OVERDUE: { label: 'متأخرة', class: 'text-red-400 bg-red-500/10 border-red-500/20' },
-}
-
-export default async function AdminClientDetailPage({
+export default async function ClientOverviewPage({
   params,
 }: {
   params: Promise<{ clientId: string }>
 }) {
   const ctx = await requireAdminContext({ permission: 'admin.clients.read' })
   const { clientId } = await params
-  const client = await getAdminClientById(ctx, clientId)
-
-  if (!client) notFound()
-
-  const activeSub = client.subscriptions[0]
+  
+  const client = await getClientDetails(ctx, clientId)
+  const profile = client.clientProfiles[0]
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500" aria-label="مسار التنقل">
-        <Link href="/admin/clients" className="hover:text-slate-300 transition-colors">العملاء</Link>
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-slate-300">{client.name}</span>
-      </nav>
-
-      {/* Header */}
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-          <Building2 className="w-6 h-6 text-slate-400" />
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 space-y-6">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="glass-panel p-5 rounded-2xl border-t border-t-white/10">
+            <FolderKanban className="w-5 h-5 text-indigo-400 mb-2" />
+            <div className="text-2xl font-bold text-white mb-1">{client.projects.length}</div>
+            <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">مشاريع مسجلة</div>
+          </div>
+          <div className="glass-panel p-5 rounded-2xl border-t border-t-white/10">
+            <Users className="w-5 h-5 text-emerald-400 mb-2" />
+            <div className="text-2xl font-bold text-white mb-1">{client.memberships.length}</div>
+            <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">أعضاء الفريق</div>
+          </div>
+          <div className="glass-panel p-5 rounded-2xl border-t border-t-white/10">
+            <Receipt className="w-5 h-5 text-amber-400 mb-2" />
+            <div className="text-2xl font-bold text-white mb-1">{client.invoices.length}</div>
+            <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">فواتير</div>
+          </div>
+          <div className="glass-panel p-5 rounded-2xl border-t border-t-white/10">
+            <LifeBuoy className="w-5 h-5 text-rose-400 mb-2" />
+            <div className="text-2xl font-bold text-white mb-1">{client.tickets.length}</div>
+            <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">تذاكر الدعم</div>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">{client.name}</h2>
-          <div className="text-sm text-slate-500 font-mono">{client.slug}</div>
-          {activeSub && (
-            <div className="mt-1 text-sm text-slate-400">
-              الاشتراك: <span className="text-purple-400 font-medium">{activeSub.plan.name}</span>
+
+        {/* Recent Projects */}
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-white/5 flex items-center justify-between">
+            <h3 className="font-bold text-lg text-white flex items-center gap-2">
+              <FolderKanban className="w-5 h-5 text-indigo-400" />
+              أحدث المشاريع
+            </h3>
+            <Link href={`/admin/clients/${clientId}/projects`} className="text-sm text-indigo-400 hover:text-indigo-300 font-medium">عرض الكل</Link>
+          </div>
+          {client.projects.length === 0 ? (
+            <div className="p-8 text-center text-slate-400">
+              <p>لا توجد مشاريع مسجلة لهذا العميل.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-white/5">
+              {client.projects.map((project: any) => (
+                <Link 
+                  href={`/admin/projects/${project.id}`} 
+                  key={project.id}
+                  className="flex items-center justify-between p-5 hover:bg-white/5 transition-colors group"
+                >
+                  <div>
+                    <div className="font-semibold text-white group-hover:text-indigo-300 transition-colors">{project.name}</div>
+                    <div className="text-sm text-slate-400 mt-1">الحالة: {project.status}</div>
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </div>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-4">
-        {/* Members */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3 border-b border-slate-800 pb-3">
-            <Users className="w-4 h-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">الأعضاء</h3>
-          </div>
-          <div className="space-y-2">
-            {client.memberships.map(m => (
-              <div key={m.id} className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm text-slate-300">{m.user.name || m.user.email}</div>
-                  <div className="text-xs text-slate-500">{m.user.email}</div>
-                </div>
-                <span className="text-xs text-slate-500">
-                  {m.roles.map(r => r.role.name === 'CLIENT_OWNER' ? 'مدير' : 'عضو').join(', ')}
-                </span>
-              </div>
-            ))}
-            {client.memberships.length === 0 && <div className="text-xs text-slate-500">لا يوجد أعضاء.</div>}
-          </div>
-        </div>
-
-        {/* Projects */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3 border-b border-slate-800 pb-3">
-            <FolderKanban className="w-4 h-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">المشاريع</h3>
-          </div>
-          <div className="space-y-2">
-            {client.projects.map(p => (
-              <div key={p.id} className="flex items-center justify-between">
-                <span className="text-sm text-slate-300 truncate">{p.name}</span>
-                <span className="text-xs text-slate-500">{p.status}</span>
-              </div>
-            ))}
-            {client.projects.length === 0 && <div className="text-xs text-slate-500">لا توجد مشاريع.</div>}
+      <div className="space-y-6">
+        {/* Profile Details */}
+        <div className="glass-panel rounded-2xl p-6">
+          <h3 className="font-bold text-lg text-white mb-4">معلومات الشركة</h3>
+          
+          <dl className="space-y-4">
+            <div>
+              <dt className="text-xs text-slate-500 uppercase tracking-wider mb-1">الشركة</dt>
+              <dd className="text-sm text-slate-300 font-medium">{profile?.companyName || "غير محدد"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500 uppercase tracking-wider mb-1">القطاع / الصناعة</dt>
+              <dd className="text-sm text-slate-300 font-medium">{profile?.industry || "غير محدد"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500 uppercase tracking-wider mb-1">الرقم الضريبي (Tax ID)</dt>
+              <dd className="text-sm text-slate-300 font-mono">{profile?.taxId || "غير محدد"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500 uppercase tracking-wider mb-1">تاريخ الانضمام</dt>
+              <dd className="text-sm text-slate-300 font-medium">
+                {new Date(client.createdAt).toLocaleDateString('ar-SA')}
+              </dd>
+            </div>
+          </dl>
+          
+          <div className="mt-6 pt-6 border-t border-white/5">
+            <Link href={`/admin/clients/${clientId}/settings`} className="block w-full py-2.5 bg-white/5 hover:bg-white/10 text-center rounded-xl text-sm font-semibold text-white transition-colors border border-white/10">
+              تعديل الملف
+            </Link>
           </div>
         </div>
 
-        {/* Open Tickets */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3 border-b border-slate-800 pb-3">
-            <HeadphonesIcon className="w-4 h-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">تذاكر مفتوحة</h3>
+        {/* Active Subscription */}
+        <div className="glass-panel rounded-2xl p-6 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 border border-indigo-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
+            <CreditCard className="w-24 h-24 text-indigo-400" />
           </div>
-          <div className="space-y-2">
-            {client.tickets.map(t => (
-              <div key={t.id} className="flex items-center justify-between">
-                <span className="text-sm text-slate-300 truncate">{t.subject}</span>
-                <span className="text-xs text-amber-400">{t.priority}</span>
+          <h3 className="font-bold text-lg text-white mb-4 relative z-10">الاشتراك الحالي</h3>
+          {client.subscriptions.length > 0 ? (
+            <div className="relative z-10">
+              <div className="text-2xl font-bold text-white mb-1">{client.subscriptions[0].plan.name}</div>
+              <div className="text-sm text-indigo-300 font-medium mb-4">الحالة: {client.subscriptions[0].status}</div>
+              <div className="text-xs text-slate-400">
+                ينتهي في: {client.subscriptions[0].currentPeriodEnd ? new Date(client.subscriptions[0].currentPeriodEnd).toLocaleDateString('ar-SA') : 'N/A'}
               </div>
-            ))}
-            {client.tickets.length === 0 && <div className="text-xs text-slate-500">لا توجد تذاكر مفتوحة.</div>}
-          </div>
+            </div>
+          ) : (
+            <div className="text-sm text-slate-400 relative z-10">
+              لا يوجد اشتراك نشط حالياً
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Invoices */}
-      {client.invoices.length > 0 && ctx.hasPermission('admin.invoices.read') && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-2 p-4 border-b border-slate-800">
-            <ScrollText className="w-4 h-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">آخر الفواتير</h3>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-800/40 border-b border-slate-800">
-                <th className="text-right py-2 px-4 font-medium text-slate-400">رقم الفاتورة</th>
-                <th className="text-right py-2 px-4 font-medium text-slate-400">المبلغ</th>
-                <th className="text-right py-2 px-4 font-medium text-slate-400">تاريخ الاستحقاق</th>
-                <th className="text-right py-2 px-4 font-medium text-slate-400">الحالة</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800">
-              {client.invoices.map(inv => {
-                const badge = invoiceStatusMap[inv.status]
-                return (
-                  <tr key={inv.id} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-2.5 px-4 text-slate-300 font-mono text-xs">{inv.number}</td>
-                    <td className="py-2.5 px-4 text-slate-300 dir-ltr">{inv.total.toString()} {inv.currency}</td>
-                    <td className="py-2.5 px-4 text-slate-400 text-xs">
-                      {inv.dueDate ? new Date(inv.dueDate as string | number | Date).toLocaleDateString('ar-SA') : '—'}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      {badge && (
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${badge.class}`}>
-                          {badge.label}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   )
 }

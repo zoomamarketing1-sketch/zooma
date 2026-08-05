@@ -28,47 +28,60 @@ export default async function ApprovalsPage({
   const approvals = await getAdminApprovals(ctx, statusFilter);
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center flex-wrap gap-4">
-        <h1 className="text-2xl font-bold text-white">الموافقات</h1>
+    <div className="space-y-8 animate-fade-in-up">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-orange-500 mb-1">الموافقات</h1>
+          <p className="text-sm text-slate-400">إدارة ومتابعة طلبات الموافقة للعملاء.</p>
+        </div>
         
-        <div className="flex gap-2">
-          <Link href="/admin/approvals" className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${!statusFilter ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700'}`}>الكل</Link>
-          <Link href="/admin/approvals?status=PENDING" className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${statusFilter === 'PENDING' ? 'bg-amber-600/80 text-white' : 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700'}`}>قيد الانتظار</Link>
-          <Link href="/admin/approvals?status=COMPLETED" className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${statusFilter === 'COMPLETED' ? 'bg-emerald-600/80 text-white' : 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700'}`}>مكتمل</Link>
+        <div className="flex gap-2 bg-white/5 p-1 rounded-xl backdrop-blur-md border border-white/10">
+          <Link href="/admin/approvals" className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${!statusFilter ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>الكل</Link>
+          <Link href="/admin/approvals?status=PENDING" className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === 'PENDING' ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/20' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>قيد الانتظار</Link>
+          <Link href="/admin/approvals?status=COMPLETED" className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${statusFilter === 'COMPLETED' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>مكتمل</Link>
         </div>
       </div>
 
-      <div className="bg-slate-800 rounded-xl border border-slate-700/50 overflow-hidden shadow-sm">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {approvals.length === 0 ? (
-          <div className="p-8 text-center text-slate-400 text-sm">
-            لا يوجد طلبات موافقة حالياً.
+          <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+              <span className="text-3xl opacity-50">📋</span>
+            </div>
+            <span className="text-lg">لا يوجد طلبات موافقة حالياً.</span>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="bg-slate-800 border-b border-slate-700">
+              <thead className="bg-white/5 border-b border-white/10">
                 <tr>
-                  <th className="px-6 py-4 text-slate-400 font-medium whitespace-nowrap">المحتوى</th>
-                  <th className="px-6 py-4 text-slate-400 font-medium whitespace-nowrap">العميل</th>
-                  <th className="px-6 py-4 text-slate-400 font-medium whitespace-nowrap">الحالة</th>
-                  <th className="px-6 py-4 text-slate-400 font-medium whitespace-nowrap">القرارات</th>
+                  <th className="px-6 py-4 text-slate-300 font-semibold whitespace-nowrap">المحتوى</th>
+                  <th className="px-6 py-4 text-slate-300 font-semibold whitespace-nowrap">العميل</th>
+                  <th className="px-6 py-4 text-slate-300 font-semibold whitespace-nowrap">الحالة</th>
+                  <th className="px-6 py-4 text-slate-300 font-semibold whitespace-nowrap">القرارات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800 text-slate-300">
+              <tbody className="divide-y divide-white/5 text-slate-300">
                 {approvals.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-700/30 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-white font-medium">{item.contentItem?.title || '-'}</td>
+                  <tr key={item.id} className="hover:bg-white/5 transition-colors group">
+                    <td className="px-6 py-4 whitespace-nowrap text-white font-bold text-base">
+                      {item.contentItem?.title || '-'}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex flex-col">
-                        <span className="text-white">{item.tenant?.name || '-'}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
+                          <span className="text-indigo-400 text-xs font-bold">{item.tenant?.name?.substring(0, 1) || '?'}</span>
+                        </div>
+                        <span className="text-slate-200 font-medium">{item.tenant?.name || '-'}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {getStatusBadge(item.status)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-slate-400 text-xs font-medium">
-                      {item.decisions?.length || 0} {(item.decisions?.length || 0) === 1 ? 'قرار' : 'قرارات'}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-white/10 text-white text-xs font-mono border border-white/20 group-hover:bg-indigo-500/20 group-hover:text-indigo-300 group-hover:border-indigo-500/30 transition-colors">
+                        {item.decisions?.length || 0}
+                      </span>
                     </td>
                   </tr>
                 ))}

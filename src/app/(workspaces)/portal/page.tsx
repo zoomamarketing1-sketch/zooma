@@ -135,7 +135,7 @@ export default async function PortalDashboard() {
             ) : (
               activeProjects.map(project => {
                 const totalTasks = ((project as any).tasks || []).length;
-                const completedTasks = ((project as any).tasks || []).filter(t => t.status === 'DONE').length;
+                const completedTasks = ((project as any).tasks || []).filter((t: any) => t.status === 'DONE').length;
                 
                 return (
                   <div key={project.id} className="p-6">

@@ -35,12 +35,14 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
       tx
     )
 
+    const outboxEventId = crypto.randomUUID()
+    
     const encryptedPayload = encryptOutboxPayload({
       to: email,
       subject: 'Reset your password',
       html: `Your OTP is ${plainOtp}`
     }, {
-      eventId: challengeId,
+      eventId: outboxEventId,
       eventType: 'PASSWORD_RESET_OTP',
       purpose: 'PASSWORD_RESET',
       recipientHash: emailHash
@@ -48,6 +50,7 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
 
     await tx.outboxEvent.create({
       data: {
+        id: outboxEventId,
         eventType: 'PASSWORD_RESET_OTP',
         purpose: 'PASSWORD_RESET',
         aggregateId: emailHash,
@@ -247,12 +250,14 @@ export async function resendPasswordResetOtp(email: string, ipAddress: string, u
       tx
     )
     
+    const outboxEventId = crypto.randomUUID()
+    
     const encryptedPayload = encryptOutboxPayload({
       to: email,
       subject: 'Reset your password',
       html: `Your OTP is ${challenge.plainOtp}`
     }, {
-      eventId: challenge.challengeId,
+      eventId: outboxEventId,
       eventType: 'PASSWORD_RESET_OTP',
       purpose: 'PASSWORD_RESET',
       recipientHash: emailHash
@@ -260,6 +265,7 @@ export async function resendPasswordResetOtp(email: string, ipAddress: string, u
 
     await tx.outboxEvent.create({
       data: {
+        id: outboxEventId,
         eventType: 'PASSWORD_RESET_OTP',
         purpose: 'PASSWORD_RESET',
         aggregateId: emailHash,

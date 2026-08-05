@@ -22,13 +22,13 @@ interface WorkspaceSidebarProps {
 }
 
 export function WorkspaceSidebar({ groups, logo, theme = "portal", currentPath }: WorkspaceSidebarProps) {
-  let themeClasses = "bg-white dark:bg-zinc-900 border-e border-zinc-200 dark:border-zinc-800"
-  if (theme === "admin") themeClasses = "bg-zinc-950 dark:bg-zinc-950 border-e border-zinc-800 text-zinc-100"
+  let themeClasses = "bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border-e border-white/20 dark:border-zinc-800/50 shadow-sm"
+  if (theme === "admin") themeClasses = "bg-black/40 dark:bg-black/60 backdrop-blur-2xl border-e border-white/10 text-zinc-100 shadow-2xl"
   
   return (
-    <aside className={`hidden md:flex flex-col w-64 flex-shrink-0 ${themeClasses}`}>
-      <div className="flex h-16 items-center px-6 border-b border-inherit">
-        {logo ? logo : <span className="text-xl font-bold font-cairo text-primary">ZOOMA</span>}
+    <aside className={`hidden md:flex flex-col w-64 flex-shrink-0 transition-all duration-300 ${themeClasses}`}>
+      <div className="flex h-16 items-center px-6 border-b border-white/10 dark:border-zinc-800/50">
+        {logo ? logo : <span className="text-xl font-bold font-arabic bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500">ZOOMA</span>}
       </div>
       <div className="flex-1 overflow-y-auto py-4 px-4 space-y-6">
         {groups.map((group, i) => (
@@ -66,13 +66,13 @@ function SidebarLink({ item, theme, currentPath }: { item: NavItem, theme: strin
   return (
     <Link 
       href={item.href}
-      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 group ${
         isActive 
-          ? (theme === 'admin' ? 'bg-primary/20 text-primary-foreground font-semibold' : 'bg-primary/10 text-primary font-semibold')
-          : (theme === 'admin' ? 'text-zinc-300 hover:bg-zinc-800 hover:text-white' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800')
+          ? (theme === 'admin' ? 'bg-indigo-500/20 text-indigo-300 font-semibold shadow-inner border border-indigo-500/20' : 'bg-primary/10 text-primary font-semibold shadow-sm')
+          : (theme === 'admin' ? 'text-zinc-400 hover:bg-white/5 hover:text-white' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/50')
       }`}
     >
-      {item.icon && <span className="shrink-0">{item.icon}</span>}
+      {item.icon && <span className={`shrink-0 transition-transform duration-200 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}>{item.icon}</span>}
       <span>{item.title}</span>
     </Link>
   )

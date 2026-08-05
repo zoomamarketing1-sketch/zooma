@@ -18,8 +18,7 @@ describe('Google OIDC Contract', () => {
     it('returns null if GOOGLE_AUTH_ENABLED is false', () => {
       process.env.APP_ENV = 'development'
       process.env.GOOGLE_AUTH_ENABLED = 'false'
-      const client = getGoogleOidcClient()
-      expect(client).toBeNull()
+      expect(() => getGoogleOidcClient()).toThrow('GOOGLE_AUTH_DISABLED')
     })
 
     it('throws if GOOGLE_AUTH_ENABLED is true but credentials are missing', () => {

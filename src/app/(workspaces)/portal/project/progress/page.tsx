@@ -13,7 +13,7 @@ export default async function ClientProgressDashboard({ searchParams }: { search
   const projectId = searchParams.projectId
 
   let project = null
-  let projects = await prisma.project.findMany({
+  const projects = await prisma.project.findMany({
     where: { tenantId: ctx.membership.tenantId }
   })
 
@@ -57,7 +57,7 @@ export default async function ClientProgressDashboard({ searchParams }: { search
       {!project ? (
         <div className="py-20 text-center rounded-3xl border-2 border-dashed border-neutral-200 dark:border-neutral-800">
           <h3 className="text-xl font-bold text-neutral-900 dark:text-white">No active projects</h3>
-          <p className="text-neutral-500 mt-2">You don't have any active projects at the moment.</p>
+          <p className="text-neutral-500 mt-2">You don&apos;t have any active projects at the moment.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -153,7 +153,7 @@ export default async function ClientProgressDashboard({ searchParams }: { search
                     <div className="text-blue-300 mb-2">
                       <svg className="w-8 h-8 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                     </div>
-                    <p className="font-medium text-blue-100">You're all caught up!</p>
+                    <p className="font-medium text-blue-100">You&apos;re all caught up!</p>
                   </div>
                 )}
               </div>

@@ -14,6 +14,8 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**'],
     env: {
       TEST_WORKER_ID: '1',
+      APP_ENV: 'test',
+      OUTBOX_ENCRYPTION_KEY: 'NM48ykjJdERaZdhzheTbwRiIOyVTCpvSdg3pHkRNC0k='
     }
   },
 })

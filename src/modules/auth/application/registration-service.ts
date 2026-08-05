@@ -77,12 +77,14 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
       }
     })
 
+    const outboxEventId = crypto.randomUUID()
+
     const encryptedPayload = encryptOutboxPayload({
       to: normalizedEmail,
       subject: 'Verify your registration',
       html: `Your OTP is ${challenge.plainOtp}`
     }, {
-      eventId: challenge.challengeId,
+      eventId: outboxEventId,
       eventType: 'REGISTRATION_OTP',
       purpose: 'EMAIL_VERIFICATION',
       recipientHash: emailHash
@@ -90,6 +92,7 @@ export async function startRegistration(input: RegistrationInput, ipAddress: str
 
     await tx.outboxEvent.create({
       data: {
+        id: outboxEventId,
         eventType: 'REGISTRATION_OTP',
         purpose: 'EMAIL_VERIFICATION',
         aggregateId: emailHash,
@@ -267,12 +270,14 @@ export async function resendRegistrationOtp(email: string, ipAddress: string, _u
       tx
     )
 
+    const outboxEventId = crypto.randomUUID()
+    
     const encryptedPayload = encryptOutboxPayload({
       to: normalizedEmail,
       subject: 'Verify your registration',
       html: `Your OTP is ${challenge.plainOtp}`
     }, {
-      eventId: challenge.challengeId,
+      eventId: outboxEventId,
       eventType: 'REGISTRATION_OTP',
       purpose: 'EMAIL_VERIFICATION',
       recipientHash: emailHash
@@ -280,6 +285,7 @@ export async function resendRegistrationOtp(email: string, ipAddress: string, _u
 
     await tx.outboxEvent.create({
       data: {
+        id: outboxEventId,
         eventType: 'REGISTRATION_OTP',
         purpose: 'EMAIL_VERIFICATION',
         aggregateId: emailHash,

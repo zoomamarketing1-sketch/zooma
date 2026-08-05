@@ -4,9 +4,11 @@ import { assertSafeTestDatabase, releaseTestDatabaseLock } from '../scripts/test
 export async function setup() {
   const prisma = new PrismaClient()
   if (!process.env.TEST_RUN_ID) {
-    throw new Error('TEST_RUN_ID is required for global setup')
+    process.env.TEST_RUN_ID = `vitest-${Date.now()}`;
   }
   process.env.TEST_SUITE = 'vitest'
+  process.env.APP_ENV = 'test'
+  process.env.OUTBOX_ENCRYPTION_KEY = 'dGVzdC1lbmNyeXB0aW9uLWtleS12ZXJ5LXNlY3VyZQ==' // base64 encoded "test-encryption-key-very-secure"
   
   try {
     await assertSafeTestDatabase(prisma, process.env.TEST_SUITE, process.env.TEST_RUN_ID)

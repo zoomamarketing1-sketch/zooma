@@ -17,7 +17,8 @@ vi.mock('react', async (importOriginal) => {
   }
 })
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/'
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams()
 }))
 
 describe('Form Error Accessibility', () => {

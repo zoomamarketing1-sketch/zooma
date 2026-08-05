@@ -12,7 +12,8 @@ import { Accordion } from '@/components/ui/accordion'
 expect.extend(toHaveNoViolations)
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/'
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams()
 }))
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>()

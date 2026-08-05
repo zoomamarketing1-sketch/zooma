@@ -1,49 +1,39 @@
 import fs from 'fs'
 import path from 'path'
+import { prisma } from '@/lib/db/prisma'
+import { decryptOutboxPayload, EncryptedPayload } from '@/lib/security/outbox-encryption'
 import crypto from 'crypto'
 
-export function getCapturedOtp(email: string): string | null {
-  if (process.env.APP_ENV !== 'test') {
-    throw new Error('Test mailbox is only available in APP_ENV=test')
+export async function getCapturedOtp(email: string): Promise<string | null> {
+  const recipientHash = crypto.createHash('sha256').update(email.toLowerCase().trim()).digest('hex')
+
+  const events = await prisma.outboxEvent.findMany({
+    where: {
+      eventType: { in: ['REGISTRATION_OTP', 'PASSWORD_RESET_OTP'] },
+      aggregateId: recipientHash,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 1
+  })
+
+  if (events.length === 0) return null
+
+  const event = events[0]
+  try {
+    const encrypted = event.payload as unknown as EncryptedPayload
+    const payload = decryptOutboxPayload(encrypted, {
+      eventId: event.id,
+      eventType: event.eventType,
+      purpose: event.purpose || '',
+      recipientHash: event.aggregateId
+    }) as { html: string }
+    
+    const match = payload.html.match(/OTP is ([a-zA-Z0-9]+)/)
+    return match ? match[1] : null
+  } catch (e) {
+    console.error(`[getCapturedOtp] Error decrypting:`, e)
+    return null
   }
-
-  const runId = process.env.TEST_RUN_ID
-  const workerId = process.env.TEST_WORKER_ID
-  if (!runId || !workerId) {
-    throw new Error("TEST_CONFIGURATION_ERROR: TEST_RUN_ID and TEST_WORKER_ID must be set in APP_ENV=test")
-  }
-
-  const baseDir = path.join(process.cwd(), '.storage', 'test-mail', runId, workerId)
-  if (!fs.existsSync(baseDir)) return null
-
-  const secret = process.env.OTP_SECRET || 'fallback_secret'
-  const recipientHmac = crypto.createHmac('sha256', secret).update(email.toLowerCase().trim()).digest('hex')
-
-  // Find files in baseDir
-  const files = fs.readdirSync(baseDir)
-  
-  // Find the latest record matching recipientHmac
-  let latestOtp: string | null = null
-  let latestTime: number = 0
-
-  for (const file of files) {
-    if (file.endsWith('.json')) {
-      try {
-        const content = JSON.parse(fs.readFileSync(path.join(baseDir, file), 'utf8'))
-        if (content.recipientHmac === recipientHmac) {
-          const createdAt = new Date(content.createdAt).getTime()
-          if (createdAt > latestTime) {
-            latestTime = createdAt
-            latestOtp = content.otp
-          }
-        }
-      } catch (_e) {
-        // ignore invalid files
-      }
-    }
-  }
-
-  return latestOtp
 }
 
 export function clearTestMailbox() {

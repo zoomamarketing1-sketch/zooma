@@ -23,67 +23,77 @@ export default async function AdminInvoicesPage({
   const { invoices, total, totalPages } = await getAdminInvoices(ctx, page, sp.status)
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="space-y-8 animate-fade-in-up">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100">الفواتير</h2>
-          <p className="text-sm text-slate-400">{total} فاتورة</p>
+          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-1">الفواتير</h2>
+          <p className="text-sm text-slate-400">إدارة {total} فاتورة مسجلة بالنظام.</p>
         </div>
-        <form className="flex gap-2">
-          <select name="status" defaultValue={sp.status || ''} className="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-            <option value="">كل الحالات</option>
-            <option value="PENDING">معلقة</option>
-            <option value="PAID">مدفوعة</option>
-            <option value="OVERDUE">متأخرة</option>
+        <form className="flex gap-3 flex-wrap">
+          <select name="status" defaultValue={sp.status || ''} className="bg-white/5 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 backdrop-blur-md">
+            <option className="bg-slate-900" value="">كل الحالات</option>
+            <option className="bg-slate-900" value="PENDING">معلقة</option>
+            <option className="bg-slate-900" value="PAID">مدفوعة</option>
+            <option className="bg-slate-900" value="OVERDUE">متأخرة</option>
           </select>
-          <button type="submit" className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">تصفية</button>
+          <button type="submit" className="bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-500/20">تصفية</button>
         </form>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {invoices.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">لا توجد فواتير.</div>
+          <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+              <span className="text-3xl opacity-50">🧾</span>
+            </div>
+            <span className="text-lg">لا توجد فواتير مطابقة.</span>
+          </div>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-800 bg-slate-800/40">
-                <th className="text-right py-3 px-4 font-medium text-slate-400">رقم الفاتورة</th>
-                <th className="text-right py-3 px-4 font-medium text-slate-400 hidden md:table-cell">العميل</th>
-                <th className="text-right py-3 px-4 font-medium text-slate-400">المبلغ</th>
-                <th className="text-right py-3 px-4 font-medium text-slate-400 hidden md:table-cell">تاريخ الاستحقاق</th>
-                <th className="text-right py-3 px-4 font-medium text-slate-400">الحالة</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800">
-              {invoices.map(inv => {
-                const badge = statusMap[inv.status]
-                return (
-                  <tr key={inv.id} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3 px-4 font-mono text-xs text-slate-300">{inv.number}</td>
-                    <td className="py-3 px-4 hidden md:table-cell">
-                      <Link href={`/admin/clients/${inv.tenantId}`} className="text-slate-400 hover:text-purple-400 transition-colors text-xs">
-                        {inv.tenant.name}
-                      </Link>
-                    </td>
-                    <td className="py-3 px-4 dir-ltr text-slate-300">{inv.total.toString()} {inv.currency}</td>
-                    <td className="py-3 px-4 hidden md:table-cell text-slate-500 text-xs">
-                      {inv.dueDate ? new Date(inv.dueDate as string | number | Date).toLocaleDateString('ar-SA') : '—'}
-                    </td>
-                    <td className="py-3 px-4">
-                      {badge && <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${badge.class}`}>{badge.label}</span>}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/10 bg-white/5">
+                  <th className="text-right py-4 px-6 font-semibold text-slate-300">رقم الفاتورة</th>
+                  <th className="text-right py-4 px-6 font-semibold text-slate-300 hidden md:table-cell">العميل</th>
+                  <th className="text-right py-4 px-6 font-semibold text-slate-300">المبلغ</th>
+                  <th className="text-right py-4 px-6 font-semibold text-slate-300 hidden md:table-cell">تاريخ الاستحقاق</th>
+                  <th className="text-right py-4 px-6 font-semibold text-slate-300">الحالة</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {invoices.map(inv => {
+                  const badge = statusMap[inv.status]
+                  return (
+                    <tr key={inv.id} className="hover:bg-white/5 transition-colors group">
+                      <td className="py-4 px-6 font-mono text-sm font-bold text-indigo-300">{inv.number}</td>
+                      <td className="py-4 px-6 hidden md:table-cell">
+                        <Link href={`/admin/clients/${inv.tenantId}`} className="text-slate-300 font-medium hover:text-indigo-400 transition-colors">
+                          {inv.tenant.name}
+                        </Link>
+                      </td>
+                      <td className="py-4 px-6 font-mono text-white font-bold tracking-tight">
+                        {inv.total.toString()} {inv.currency}
+                      </td>
+                      <td className="py-4 px-6 hidden md:table-cell text-slate-500 font-mono text-xs">
+                        {inv.dueDate ? new Date(inv.dueDate as string | number | Date).toLocaleDateString('ar-SA') : '—'}
+                      </td>
+                      <td className="py-4 px-6">
+                        {badge && <span className={`text-xs font-semibold px-2.5 py-1 rounded-md border ${badge.class}`}>{badge.label}</span>}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
+        
         {totalPages > 1 && (
-          <div className="p-4 border-t border-slate-800 flex items-center justify-between gap-4">
-            <span className="text-xs text-slate-500">صفحة {page} من {totalPages}</span>
+          <div className="p-4 border-t border-white/10 flex items-center justify-between gap-4 bg-white/5">
+            <span className="text-sm font-medium text-slate-400">صفحة {page} من {totalPages}</span>
             <div className="flex gap-2">
-              {page > 1 && <Link href={`/admin/invoices?page=${page - 1}&status=${sp.status || ''}`} className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-md transition-colors">السابق</Link>}
-              {page < totalPages && <Link href={`/admin/invoices?page=${page + 1}&status=${sp.status || ''}`} className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-md transition-colors">التالي</Link>}
+              {page > 1 && <Link href={`/admin/invoices?page=${page - 1}&status=${sp.status || ''}`} className="text-sm font-semibold bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors">السابق</Link>}
+              {page < totalPages && <Link href={`/admin/invoices?page=${page + 1}&status=${sp.status || ''}`} className="text-sm font-semibold bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors">التالي</Link>}
             </div>
           </div>
         )}

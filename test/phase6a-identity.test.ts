@@ -121,7 +121,7 @@ describe('Phase 6A: Identity and Account Security', () => {
       // Need to bypass the APP_ENV=test check for this specific test case
       const originalAppEnv = process.env.APP_ENV
       process.env.APP_ENV = 'development'
-      expect(getGoogleOidcClient()).toBeNull()
+      expect(() => getGoogleOidcClient()).toThrow('GOOGLE_AUTH_DISABLED')
       process.env.APP_ENV = originalAppEnv
       process.env.GOOGLE_AUTH_ENABLED = 'true'
     })
@@ -154,7 +154,7 @@ describe('Phase 6A: Identity and Account Security', () => {
       challengeId = req.challengeId
 
       // Get OTP
-      const otp = getCapturedOtp(testUserEmail)
+      const otp = await getCapturedOtp(testUserEmail)
       expect(otp).toBeTruthy()
 
       // 2. Verify OTP

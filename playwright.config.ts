@@ -6,6 +6,8 @@ process.env.TEST_RUN_ID = testRunId;
 process.env.TEST_WORKER_ID = 'playwright-server';
 
 export default defineConfig({
+  globalSetup: require.resolve('./test/playwright-global-setup'),
+  globalTeardown: require.resolve('./test/playwright-global-teardown'),
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

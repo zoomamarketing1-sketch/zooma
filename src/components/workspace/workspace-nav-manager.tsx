@@ -20,8 +20,10 @@ export function WorkspaceNavManager({ groups, logo, theme = "portal", headerCont
 
   // Close mobile menu on route change
   React.useEffect(() => {
-    setIsMobileMenuOpen(false)
-  }, [pathname])
+    if (isMobileMenuOpen) {
+      setTimeout(() => setIsMobileMenuOpen(false), 0)
+    }
+  }, [pathname, isMobileMenuOpen])
 
   return (
     <>

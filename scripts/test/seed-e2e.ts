@@ -40,7 +40,10 @@ async function main() {
     });
   }
 
-  const adminUser = await prisma.user.create({ data: { email: `admin_${runId}@demo.zooma.local`, name: 'Demo Admin' } });
+  const { hashPassword } = await import('@/modules/auth/application/password-service');
+  const hashed = await hashPassword('Password123!');
+
+  const adminUser = await prisma.user.create({ data: { email: `admin_${runId}@demo.zooma.local`, name: 'Demo Admin', passwordCredential: { create: { passwordHash: hashed } } } });
   const opsUser = await prisma.user.create({ data: { email: `ops_${runId}@demo.zooma.local`, name: 'Demo Ops Manager' } });
   const salesUser = await prisma.user.create({ data: { email: `sales_${runId}@demo.zooma.local`, name: 'Demo Sales Manager' } });
   const supportUser = await prisma.user.create({ data: { email: `support_${runId}@demo.zooma.local`, name: 'Demo Support' } });
@@ -65,15 +68,12 @@ async function main() {
     ]
   });
 
-  const { hashPassword } = await import('@/modules/auth/application/password-service');
-  const hashed = await hashPassword('Password123!');
-  
   const employeeRole = await prisma.role.findFirst({ where: { name: 'EMPLOYEE' } });
   const designerRole = await prisma.role.findFirst({ where: { name: 'DESIGNER' } });
 
   if (employeeRole && designerRole) {
-    const employeeUser = await prisma.user.create({ data: { email: `employee1@zooma.local`, name: 'Employee 1', passwordCredential: { create: { passwordHash: hashed } } } });
-    const designerUser = await prisma.user.create({ data: { email: `designer1@zooma.local`, name: 'Designer 1', passwordCredential: { create: { passwordHash: hashed } } } });
+    const employeeUser = await prisma.user.create({ data: { email: `employee1_${runId}@zooma.local`, name: 'Employee 1', passwordCredential: { create: { passwordHash: hashed } } } });
+    const designerUser = await prisma.user.create({ data: { email: `designer1_${runId}@zooma.local`, name: 'Designer 1', passwordCredential: { create: { passwordHash: hashed } } } });
     
     await prisma.membership.create({ data: { userId: employeeUser.id, tenantId: zoomaTenant.id, active: true, roles: { create: { roleId: employeeRole.id } } } });
     await prisma.membership.create({ data: { userId: designerUser.id, tenantId: zoomaTenant.id, active: true, roles: { create: { roleId: designerRole.id } } } });
@@ -106,10 +106,18 @@ async function main() {
   await prisma.membership.create({ data: { userId: memberB.id, tenantId: clientBTenant.id, roles: { create: { roleId: memberRole.id } } } });
 
   // Ensure static owner_a exists for tests
-  const staticOwner = await prisma.user.create({
-    data: { email: `owner_a@clienta.zooma.local`, name: 'Owner A Static', passwordCredential: { create: { passwordHash: hashed } } }
+  const staticOwner = await prisma.user.upsert({
+    where: { email: `owner_a@clienta.zooma.local` },
+    create: { email: `owner_a@clienta.zooma.local`, name: 'Owner A Static', passwordCredential: { create: { passwordHash: hashed } } },
+    update: {}
   });
-  await prisma.membership.create({ data: { userId: staticOwner.id, tenantId: clientATenant.id, active: true, roles: { create: { roleId: ownerRole.id } } } });
+  
+  const existingMembership = await prisma.membership.findFirst({
+    where: { userId: staticOwner.id, tenantId: clientATenant.id }
+  });
+  if (!existingMembership) {
+    await prisma.membership.create({ data: { userId: staticOwner.id, tenantId: clientATenant.id, active: true, roles: { create: { roleId: ownerRole.id } } } });
+  }
 
   // Ensure ownerA has Password123! for tests that assume it
   await prisma.passwordCredential.upsert({
@@ -117,6 +125,9 @@ async function main() {
     update: { passwordHash: hashed },
     create: { userId: ownerA.id, passwordHash: hashed }
   });
+
+  let clientAProjectId = '';
+  let clientAProjectName = '';
 
   for (const clientTenant of [clientATenant, clientBTenant]) {
     const ownerUser = clientTenant.id === clientATenant.id ? ownerA : ownerB;
@@ -129,6 +140,10 @@ async function main() {
     await prisma.invoice.create({ data: { tenantId: clientTenant.id, number: `INV-DEMO-${idx}-${runId}-003`, total: 5000.0, status: 'OVERDUE', dueDate: new Date(new Date().setDate(new Date().getDate() - 30)) } });
 
     const activeProject = await prisma.project.create({ data: { tenantId: clientTenant.id, name: `Demo Active Project (Client ${idx})`, description: 'Currently ongoing project.', status: 'ACTIVE' } });
+    if (clientTenant.id === clientATenant.id) {
+      clientAProjectId = activeProject.id;
+      clientAProjectName = activeProject.name;
+    }
     await prisma.project.create({ data: { tenantId: clientTenant.id, name: `Demo Completed Project (Client ${idx})`, description: 'Finished project.', status: 'COMPLETED' } });
 
 
@@ -196,6 +211,12 @@ async function main() {
     internalAdminSessionId: stepUpSessionId,
     internalAdminSessionToken: stepUpSessionToken,
     internalAdminEmail: stepUpAdminUser.email,
+    adminEmail: adminUser.email,
+    adminPassword: 'Password123!',
+    staticOwnerEmail: staticOwner.email,
+    staticOwnerPassword: 'Password123!',
+    clientAProjectId,
+    clientAProjectName,
   };
 
   const fixturePath = path.join(process.cwd(), '.storage', 'e2e-fixtures.json');

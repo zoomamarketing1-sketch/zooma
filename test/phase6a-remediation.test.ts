@@ -3,6 +3,7 @@ import { prisma } from '../src/lib/db/prisma'
 import { getGoogleOidcClient } from '../src/modules/auth/infrastructure/google-oidc-client'
 import { startRegistration, completeRegistration } from '../src/modules/auth/application/registration-service'
 import { getCapturedOtp, clearTestMailbox } from './test-mail-helper'
+import crypto from 'crypto'
 
 process.env.APP_ENV = 'test'
 process.env.REGISTRATION_ENCRYPTION_KEY = '00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff' // 32 bytes hex
@@ -22,6 +23,18 @@ describe('Phase 6A Remediation Security Tests', () => {
         data: { name: 'CLIENT_OWNER', description: 'Test role' }
       })
     }
+    
+    // Ensure legal documents exist
+    await prisma.legalDocument.upsert({
+      where: { documentType_version: { documentType: 'TERMS_OF_SERVICE', version: '1.0' } },
+      create: { documentType: 'TERMS_OF_SERVICE', version: '1.0', contentHtml: 'Terms', active: true, publishedAt: new Date() },
+      update: { active: true }
+    })
+    await prisma.legalDocument.upsert({
+      where: { documentType_version: { documentType: 'PRIVACY_POLICY', version: '1.0' } },
+      create: { documentType: 'PRIVACY_POLICY', version: '1.0', contentHtml: 'Privacy', active: true, publishedAt: new Date() },
+      update: { active: true }
+    })
   })
 
   afterAll(async () => {
@@ -46,7 +59,7 @@ describe('Phase 6A Remediation Security Tests', () => {
       termsAccepted: true
     }, '127.0.0.1')
 
-    const otp = getCapturedOtp(email)
+    const otp = await getCapturedOtp(email)
     expect(otp).toBeTruthy()
     expect(otp).toMatch(/^\d{6}$/)
   })
@@ -61,7 +74,7 @@ describe('Phase 6A Remediation Security Tests', () => {
       termsAccepted: true
     }, '127.0.0.1')
 
-    const otp = getCapturedOtp(email)!
+    const otp = (await getCapturedOtp(email))!
     expect(otp).toBeTruthy()
 
     // Create 3 concurrent promises calling completeRegistration with the same OTP
@@ -106,13 +119,14 @@ describe('Phase 6A Remediation Security Tests', () => {
       termsAccepted: true
     }, '127.0.0.1')
 
-    const otp = getCapturedOtp(email)!
+    const otp = (await getCapturedOtp(email))!
     expect(otp).toBeTruthy()
 
     // Temporarily rename CLIENT_OWNER to simulate it missing
     const role = await prisma.role.findUnique({ where: { name: 'CLIENT_OWNER' } })
+    const hiddenName = `CLIENT_OWNER_HIDDEN_${crypto.randomUUID().substring(0, 8)}`
     if (role) {
-      await prisma.role.update({ where: { name: 'CLIENT_OWNER' }, data: { name: 'CLIENT_OWNER_HIDDEN' } })
+      await prisma.role.update({ where: { name: 'CLIENT_OWNER' }, data: { name: hiddenName } })
     }
 
     try {
@@ -123,7 +137,7 @@ describe('Phase 6A Remediation Security Tests', () => {
     } finally {
       // Restore role
       if (role) {
-        await prisma.role.update({ where: { name: 'CLIENT_OWNER_HIDDEN' }, data: { name: 'CLIENT_OWNER' } })
+        await prisma.role.update({ where: { name: hiddenName }, data: { name: 'CLIENT_OWNER' } })
       }
     }
 

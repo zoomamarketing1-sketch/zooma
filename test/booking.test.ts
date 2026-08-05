@@ -10,6 +10,11 @@ describe('Booking Form Logic', () => {
   beforeEach(async () => {
     await prisma.lead.deleteMany({})
     await prisma.auditEvent.deleteMany({ where: { eventType: 'LEAD_CREATED' } })
+    await prisma.publicSubmissionIdempotency.deleteMany({})
+    const tenant = await prisma.tenant.findFirst({ where: { kind: 'INTERNAL' } })
+    if (tenant) {
+      process.env.ZOOMA_INTERNAL_TENANT_ID = tenant.id
+    }
   })
 
   it('Valid submission persists a real Lead and Audit Event', async () => {

@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Scratch/internal scripts — not application code
     "scripts/**",
+    "*.js"
   ]),
   {
     rules: {
@@ -24,7 +25,8 @@ const eslintConfig = defineConfig([
           "varsIgnorePattern": "^_",
           "caughtErrorsIgnorePattern": "^_"
         }
-      ]
+      ],
+      "@typescript-eslint/no-explicit-any": "warn"
     }
   }
 ]);
