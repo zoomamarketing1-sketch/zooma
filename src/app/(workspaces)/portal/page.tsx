@@ -1,40 +1,22 @@
 import Link from "next/link"
 import { requireClientPortalContext } from "@/modules/auth/application/portal-context"
-import { prisma } from "@/lib/db/prisma"
 import { FolderKanban, CheckSquare, HeadphonesIcon, CreditCard, ArrowLeft } from "lucide-react"
+import { PortalService } from "@/modules/portal/application/portal-service"
+import { prisma } from "@/lib/db/prisma"
 
 export default async function PortalDashboard() {
   const { tenant } = await requireClientPortalContext()
   
-  // Fetch dashboard data scoped to the current tenant
-  const [
-    activeProjects,
-    pendingApprovals,
-    openTickets,
-    subscription,
-    nextInvoice,
-    recentAudits
-  ] = await Promise.all([
-    prisma.project.findMany({
-      where: { tenantId: tenant.id, status: 'ACTIVE' },
-      
-      take: 3,
-      orderBy: { updatedAt: 'desc' }
-    }),
-    prisma.approvalRequest.count({
-      where: { tenantId: tenant.id, status: 'PENDING' }
+  // Fetch dashboard data scoped to the current tenant using PortalService
+  const dashboardData = await PortalService.getPortalDashboardData(tenant.id)
+  
+  // Also fetch pending approvals and tickets for the summary cards
+  const [pendingApprovals, openTickets, recentAudits] = await Promise.all([
+    prisma.projectBrief.count({
+      where: { tenantId: tenant.id, status: 'READY' }
     }),
     prisma.ticket.count({
       where: { tenantId: tenant.id, status: 'OPEN' }
-    }),
-    prisma.subscription.findFirst({
-      where: { tenantId: tenant.id },
-      include: { plan: true },
-      orderBy: { createdAt: 'desc' }
-    }),
-    prisma.invoice.findFirst({
-      where: { tenantId: tenant.id, status: { in: ['PENDING', 'OVERDUE'] } },
-      orderBy: { dueDate: 'asc' }
     }),
     prisma.auditEvent.findMany({
       where: { tenantId: tenant.id },
@@ -42,9 +24,13 @@ export default async function PortalDashboard() {
       take: 5
     })
   ])
+  
+  const { projects: activeProjects, subscription, packageAssignment, outstandingInvoices, website } = dashboardData;
+  const nextInvoice = outstandingInvoices[0];
 
   return (
     <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-neutral-900 mb-6">نظرة عامة</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Projects Summary */}
@@ -103,12 +89,12 @@ export default async function PortalDashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-neutral-900 truncate">
-                {subscription?.plan?.name || 'لا يوجد اشتراك'}
+                {packageAssignment?.nameAr || 'لا يوجد باقة حالية'}
               </div>
               <div className="text-xs text-neutral-500 font-medium mt-1 truncate">
                 {nextInvoice 
                   ? `فاتورة قادمة: ${nextInvoice.total} ${nextInvoice.currency}` 
-                  : (subscription?.status === 'ACTIVE' ? 'اشتراك نشط' : 'غير متوفر')}
+                  : (packageAssignment?.status === 'ACTIVE' ? 'باقة نشطة' : 'غير متوفر')}
               </div>
             </div>
           </div>
@@ -133,7 +119,7 @@ export default async function PortalDashboard() {
                 لا توجد مشاريع نشطة حالياً.
               </div>
             ) : (
-              activeProjects.map(project => {
+              activeProjects.map((project: any) => {
                 const totalTasks = ((project as any).tasks || []).length;
                 const completedTasks = ((project as any).tasks || []).filter((t: any) => t.status === 'DONE').length;
                 
@@ -180,7 +166,7 @@ export default async function PortalDashboard() {
                 لا توجد نشاطات مسجلة.
               </div>
             ) : (
-              recentAudits.map(audit => (
+              recentAudits.map((audit: any) => (
                 <div key={audit.id} className="p-4 flex gap-4">
                   <div className="w-2 h-2 mt-2 rounded-full bg-neutral-300 shrink-0" />
                   <div>

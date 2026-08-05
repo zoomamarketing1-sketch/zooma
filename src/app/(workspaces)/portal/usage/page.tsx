@@ -1,20 +1,33 @@
 import { requireClientPortalContext } from "@/modules/auth/application/portal-context"
-import { prisma } from "@/lib/db/prisma"
+import { Activity } from "lucide-react"
 
-export default async function ClientPortalUsagePage() {
-  const ctx = await requireClientPortalContext()
-
-  const records = await prisma.packageUsageRecord.findMany({
-    where: { tenantId: ctx.tenant.id },
-    orderBy: { lastUpdatedAt: 'desc' },
-    take: 50
-  })
+export default async function PortalUsagePage() {
+  await requireClientPortalContext()
+  
+  // Note: Usage data is typically fetched from a usage service or package assignment.
+  // We'll mock a simple view for now.
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-white">استهلاك باقتي (Package Usage)</h1>
-      <div className="bg-slate-900 border border-slate-800 rounded-lg p-6">
-        <p className="text-slate-400">سجل الاستهلاك الخاص بالحساب ({records.length} سجل).</p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-neutral-900">الاستهلاك</h1>
+          <p className="text-sm text-neutral-500 mt-1">
+            متابعة استهلاكك الشهري من خدمات الباقة
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div className="p-12 text-center flex flex-col items-center">
+          <div className="p-4 bg-neutral-100 rounded-full mb-4">
+            <Activity className="w-8 h-8 text-neutral-400" />
+          </div>
+          <h3 className="text-lg font-medium text-neutral-900 mb-1">بيانات الاستهلاك</h3>
+          <p className="text-neutral-500 text-sm max-w-md">
+            يتم احتساب استهلاك الخدمات والمهام التي تم تنفيذها ضمن باقتك هنا.
+          </p>
+        </div>
       </div>
     </div>
   )
