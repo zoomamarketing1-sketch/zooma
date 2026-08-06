@@ -94,8 +94,7 @@ export async function submitBooking(prevState: FormState, formData: FormData): P
       const newLead = await tx.lead.create({
         data: {
           tenantId: internalTenantId,
-          firstName: validatedFields.data.name,
-          lastName: "",
+          contactName: validatedFields.data.name,
           email: validatedFields.data.email,
           phone: validatedFields.data.phone,
           companyName: validatedFields.data.businessName,

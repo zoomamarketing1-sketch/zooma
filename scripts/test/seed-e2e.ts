@@ -93,16 +93,46 @@ async function main() {
   }
 
   // CRM Data
-  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, firstName: 'Acme', lastName: 'Corp Lead', email: `lead_${runId}@acme.com`, phone: '+966500000001', status: 'NEW', companyName: 'Acme Corp' } });
-  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, firstName: 'Stark', lastName: 'Industries', email: `stark_${runId}@stark.com`, status: 'QUALIFIED', companyName: 'Stark Industries' } });
-  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, firstName: 'Wayne', lastName: 'Enterprises', email: `bruce_${runId}@wayne.com`, status: 'WON', companyName: 'Wayne Enterprises' } });
+  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, contactName: 'Acme Corp Lead', email: `lead_${runId}@acme.com`, phone: '+966500000001', status: 'NEW', companyName: 'Acme Corp' } });
+  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, contactName: 'Stark Industries', email: `stark_${runId}@stark.com`, status: 'QUALIFIED', companyName: 'Stark Industries' } });
+  await prisma.lead.create({ data: { tenantId: zoomaTenant.id, contactName: 'Wayne Enterprises', email: `bruce_${runId}@wayne.com`, status: 'CONVERTED', companyName: 'Wayne Enterprises' } });
 
-  const opportunity = await prisma.opportunity.create({ data: { tenantId: zoomaTenant.id, title: 'Acme Corp Website Revamp', value: 15000.00, stage: 'OPEN' } });
-  await prisma.quote.create({
+  const opportunity = await prisma.opportunity.create({ data: { tenantId: zoomaTenant.id, title: 'Acme Corp Website Revamp', estimatedValueMinor: 1500000, status: 'OPEN' } });
+  const quoteNumber = `Q-2026-${String(Date.now()).slice(-6)}`
+  const quote = await prisma.quote.create({
     data: {
-      tenantId: zoomaTenant.id, opportunityId: opportunity.id, total: 15000.00, status: 'DRAFT',
-      items: { create: [ { description: 'Website Design', quantity: 1, unitPrice: 10000.00 }, { description: 'SEO Setup', quantity: 1, unitPrice: 5000.00 } ] }
+      tenantId: zoomaTenant.id,
+      opportunityId: opportunity.id,
+      quoteNumber,
+      status: 'DRAFT',
+      currency: 'SAR',
+      assignedAgentId: adminUser.id,
+      createdByUserId: adminUser.id,
     }
+  });
+
+  const version = await prisma.quoteVersion.create({
+    data: {
+      quoteId: quote.id,
+      versionNumber: 1,
+      subtotalMinor: 1500000,
+      discountMinor: 0,
+      taxMinor: 0,
+      totalMinor: 1500000,
+      currency: 'SAR',
+      createdByUserId: adminUser.id,
+      lineItems: {
+        create: [
+          { descriptionAr: 'تصميم الموقع', descriptionEn: 'Website Design', quantity: 1, unitPriceMinor: 1000000, totalMinor: 1000000, position: 0 },
+          { descriptionAr: 'تهيئة محركات البحث', descriptionEn: 'SEO Setup', quantity: 1, unitPriceMinor: 500000, totalMinor: 500000, position: 1 }
+        ]
+      }
+    }
+  });
+
+  await prisma.quote.update({
+    where: { id: quote.id },
+    data: { currentVersionId: version.id }
   });
 
   // 2. Client Tenants

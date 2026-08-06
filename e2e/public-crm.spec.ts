@@ -47,7 +47,7 @@ test.describe('Public to CRM', () => {
     // 2. Verify exactly one Lead is persisted in DB
     const leads = await prisma.lead.findMany({ where: { email: testEmail } })
     expect(leads.length).toBe(1)
-    expect(leads[0].firstName).toBe('E2E Test User')
+    expect(leads[0].contactName).toBe('E2E Test User')
 
     // 3. Confirm filled honeypot creates no Lead
     const honeypotEmail = `e2e-book-bot-${Date.now()}@test.com`

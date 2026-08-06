@@ -39,6 +39,27 @@ model User {
   portfolioProjectsUpdated PortfolioProject[]        @relation("PortfolioUpdater")
   portfolioImagesUploaded  PortfolioImage[]          @relation("PortfolioImageUploader")
   legalAcceptances         LegalAcceptance[]
+
+  // CRM Relations
+  assignedLeads            Lead[]               @relation("LeadAgent")
+  createdLeads             Lead[]               @relation("LeadCreator")
+  leadAssignmentsReceived  LeadAssignment[]     @relation("LeadAssignee")
+  leadAssignmentsGiven     LeadAssignment[]     @relation("LeadAssigner")
+  createdActivities        LeadActivity[]       @relation("ActivityCreator")
+  assignedOpportunities    Opportunity[]        @relation("OpportunityAgent")
+  assignedFollowUps        FollowUp[]           @relation("FollowUpAssignee")
+  createdFollowUps         FollowUp[]           @relation("FollowUpCreator")
+  assignedSalesTasks       SalesTask[]          @relation("SalesTaskAssignee")
+  createdSalesTasks        SalesTask[]          @relation("SalesTaskCreator")
+  assignedQuotes           Quote[]              @relation("QuoteAgent")
+  createdQuotes            Quote[]              @relation("QuoteCreator")
+  quoteVersionsCreated     QuoteVersion[]       @relation("QuoteVersionCreator")
+  dealConversions          DealConversion[]     @relation("DealConverter")
+  commissionAccruals       CommissionAccrual[]  @relation("CommissionAgent")
+  commissionAdjustments    CommissionAdjustment[] @relation("CommissionAdjuster")
+  commissionPayouts        CommissionPayout[]   @relation("PayoutAgent")
+  salesTargets             SalesTarget[]        @relation("SalesTargetUser")
+  createdSalesTargets      SalesTarget[]        @relation("SalesTargetCreator")
 }
 
 model Session {
@@ -434,6 +455,14 @@ model Tenant {
   // Phase 7C Relations
   UsagePeriod UsagePeriod[]
   UsageEvent  UsageEvent[]
+
+  // Phase 6 CRM Relations
+  pipelineStages     PipelineStage[]
+  salesTasks         SalesTask[]
+  commissionPlans    CommissionPlan[]
+  commissionAccruals CommissionAccrual[]
+  commissionPayouts  CommissionPayout[]
+  salesTargets       SalesTarget[]
 }
 
 model Membership {
@@ -493,37 +522,85 @@ model MembershipRole {
 }
 
 // ----------------------------------------------------------------------
-// CRM AND SALES
+// CRM AND SALES DOMAIN
 // ----------------------------------------------------------------------
 
 model Lead {
-  id          String    @id @default(cuid())
-  tenantId    String
-  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  firstName   String
-  lastName    String?
-  email       String?
-  phone       String?
-  status      String    @default("NEW") // Enum-like string mapped in app
-  source      String?
-  companyName String?
-  notes       String?
-  deletedAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  tenantId            String
+  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  companyName         String
+  contactName         String
+  email               String?
+  phone               String?
+  source              String    @default("OTHER") // INSTAGRAM|FACEBOOK|WHATSAPP|WEBSITE|REFERRAL|OUTBOUND|EVENT|PARTNER|OTHER
+  industry            String?
+  city                String?
+  country             String?
+  status              String    @default("NEW") // NEW|CONTACTED|QUALIFYING|QUALIFIED|UNQUALIFIED|CONVERTED|LOST|ARCHIVED
+  qualification       String    @default("UNKNOWN") // UNKNOWN|LOW|MEDIUM|HIGH
+  estimatedValueMinor Int       @default(0)
+  currency            String    @default("SAR")
+  assignedAgentId     String?
+  assignedAgent       User?     @relation("LeadAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  createdByUserId     String?
+  createdByUser       User?     @relation("LeadCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  lastContactedAt     DateTime?
+  nextFollowUpAt      DateTime?
+  convertedAt         DateTime?
+  lostAt              DateTime?
+  lostReason          String?
+  notes               String?
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  assignments LeadAssignment[]
-  followUps   FollowUp[]
+  assignments     LeadAssignment[]
+  activities      LeadActivity[]
+  followUps       FollowUp[]
+  opportunities   Opportunity[]
+  quotes          Quote[]
+  salesTasks      SalesTask[]
+  dealConversions DealConversion[]
 
   @@index([tenantId, status])
+  @@index([tenantId, assignedAgentId])
+  @@index([email])
 }
 
 model LeadAssignment {
-  id         String   @id @default(cuid())
-  leadId     String
-  assigneeId String // User ID
-  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  assignedAt DateTime @default(now())
+  id               String    @id @default(cuid())
+  leadId           String
+  lead             Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assigneeId       String
+  assignee         User      @relation("LeadAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+  assignedByUserId String?
+  assignedByUser   User?     @relation("LeadAssigner", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  active           Boolean   @default(true)
+  unassignedAt     DateTime?
+  assignedAt       DateTime  @default(now())
+
+  @@index([leadId, active])
+  @@index([assigneeId, active])
+}
+
+model LeadActivity {
+  id              String       @id @default(cuid())
+  leadId          String?
+  lead            Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  opportunityId   String?
+  opportunity     Opportunity? @relation("OppActivities", fields: [opportunityId], references: [id], onDelete: Cascade)
+  type            String       // CALL|WHATSAPP|EMAIL|MEETING|NOTE|STATUS_CHANGE|ASSIGNMENT|FOLLOW_UP|QUOTE_SENT|QUOTE_VIEWED|QUOTE_ACCEPTED|QUOTE_REJECTED|DEAL_WON|DEAL_LOST
+  summary         String
+  details         String?
+  createdByUserId String
+  createdByUser   User         @relation("ActivityCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  occurredAt      DateTime     @default(now())
+  clientVisible   Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+
+  @@index([leadId, occurredAt])
+  @@index([opportunityId, occurredAt])
 }
 
 model Contact {
@@ -539,57 +616,238 @@ model Contact {
   @@index([tenantId])
 }
 
+model PipelineStage {
+  id                 String        @id @default(cuid())
+  tenantId           String?
+  tenant             Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  code               String
+  nameAr             String
+  nameEn             String
+  position           Int
+  probabilityPercent Int           @default(0)
+  active             Boolean       @default(true)
+  terminalType       String        @default("NONE") // NONE|WON|LOST
+  createdAt          DateTime      @default(now())
+
+  opportunities Opportunity[]
+
+  @@unique([code, tenantId])
+  @@index([position])
+}
+
 model Opportunity {
-  id        String   @id @default(cuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  title     String
-  value     Decimal  @db.Decimal(10, 2)
-  currency  String   @default("SAR")
-  stage     String   @default("OPEN")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                  String         @id @default(cuid())
+  tenantId            String
+  tenant              Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  leadId              String?
+  lead                Lead?          @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  title               String
+  description         String?
+  assignedAgentId     String?
+  assignedAgent       User?          @relation("OpportunityAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  pipelineStageId     String?
+  pipelineStage       PipelineStage? @relation(fields: [pipelineStageId], references: [id], onDelete: SetNull)
+  status              String         @default("OPEN") // OPEN|ON_HOLD|WON|LOST|CANCELLED
+  estimatedValueMinor Int            @default(0)
+  currency            String         @default("SAR")
+  probabilityPercent  Int            @default(0)
+  expectedCloseDate   DateTime?
+  nextActionAt        DateTime?
+  lostReason          String?
+  wonAt               DateTime?
+  lostAt              DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
-  quotes Quote[]
+  quotes          Quote[]
+  activities      LeadActivity[]   @relation("OppActivities")
+  followUps       FollowUp[]
+  salesTasks      SalesTask[]
+  dealConversions DealConversion[]
 
-  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, assignedAgentId])
 }
 
 model FollowUp {
-  id          String    @id @default(cuid())
-  leadId      String
-  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  notes       String?
-  scheduledAt DateTime?
-  completedAt DateTime?
-  createdAt   DateTime  @default(now())
+  id              String       @id @default(cuid())
+  leadId          String?
+  lead            Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  opportunityId   String?
+  opportunity     Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  assignedUserId  String?
+  assignedUser    User?        @relation("FollowUpAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  type            String       @default("CALL") // CALL|EMAIL|WHATSAPP|MEETING|OTHER
+  scheduledAt     DateTime?
+  status          String       @default("SCHEDULED") // SCHEDULED|DUE|COMPLETED|MISSED|CANCELLED
+  completedAt     DateTime?
+  outcome         String?
+  notes           String?
+  createdByUserId String?
+  createdByUser   User?        @relation("FollowUpCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([leadId, status])
+  @@index([opportunityId, status])
+  @@index([assignedUserId, scheduledAt])
+}
+
+model SalesTask {
+  id              String       @id @default(cuid())
+  tenantId        String
+  tenant          Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  leadId          String?
+  lead            Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  opportunityId   String?
+  opportunity     Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  title           String
+  description     String?
+  priority        String       @default("NORMAL") // LOW|NORMAL|HIGH|URGENT
+  status          String       @default("TODO") // TODO|IN_PROGRESS|BLOCKED|COMPLETED|CANCELLED
+  assignedUserId  String?
+  assignedUser    User?        @relation("SalesTaskAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  dueAt           DateTime?
+  completedAt     DateTime?
+  createdByUserId String?
+  createdByUser   User?        @relation("SalesTaskCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([tenantId, assignedUserId, status])
 }
 
 model Quote {
-  id            String       @id @default(cuid())
-  tenantId      String
-  tenant        Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  opportunityId String?
-  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
-  total         Decimal      @db.Decimal(10, 2)
-  currency      String       @default("SAR")
-  status        String       @default("DRAFT")
-  expiresAt     DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id               String       @id @default(cuid())
+  tenantId         String
+  tenant           Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  leadId           String?
+  lead             Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  opportunityId    String?
+  opportunity      Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  quoteNumber      String       @unique
+  status           String       @default("DRAFT") // DRAFT|INTERNAL_REVIEW|APPROVED_TO_SEND|SENT|VIEWED|ACCEPTED|REJECTED|EXPIRED|SUPERSEDED|CANCELLED
+  currency         String       @default("SAR")
+  currentVersionId String?      @unique
+  validUntil       DateTime?
+  assignedAgentId  String?
+  assignedAgent    User?        @relation("QuoteAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  createdByUserId  String?
+  createdByUser    User?        @relation("QuoteCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  sentAt           DateTime?
+  acceptedAt       DateTime?
+  rejectedAt       DateTime?
+  expiredAt        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
-  items QuoteItem[]
+  versions       QuoteVersion[]
+  currentVersion QuoteVersion?    @relation("CurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  accessTokens   QuoteAccessToken[]
+  decisions      QuoteDecision[]
 
-  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, assignedAgentId])
 }
 
-model QuoteItem {
-  id          String  @id @default(cuid())
-  quoteId     String
-  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
-  description String
-  quantity    Int     @default(1)
-  unitPrice   Decimal @db.Decimal(10, 2)
+model QuoteSequence {
+  id        String   @id @default(cuid())
+  scope     String   @unique // e.g. "Q-2026"
+  current   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model QuoteVersion {
+  id                  String        @id @default(cuid())
+  quoteId             String
+  quote               Quote         @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  versionNumber       Int
+  subtotalMinor       Int           @default(0)
+  discountMinor       Int           @default(0)
+  taxMinor            Int           @default(0)
+  totalMinor          Int           @default(0)
+  currency            String        @default("SAR")
+  validUntil          DateTime?
+  termsAr             String?
+  termsEn             String?
+  createdByUserId     String?
+  createdByUser       User?         @relation("QuoteVersionCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  supersedesVersionId String?
+  createdAt           DateTime      @default(now())
+
+  lineItems        QuoteLineItem[]
+  asCurrentVersion Quote?          @relation("CurrentVersion")
+
+  @@unique([quoteId, versionNumber])
+  @@index([quoteId])
+}
+
+model QuoteLineItem {
+  id             String       @id @default(cuid())
+  quoteVersionId String
+  quoteVersion   QuoteVersion @relation(fields: [quoteVersionId], references: [id], onDelete: Cascade)
+  descriptionAr  String
+  descriptionEn  String
+  quantity       Int          @default(1)
+  unitPriceMinor Int          @default(0)
+  discountMinor  Int          @default(0)
+  taxMinor       Int          @default(0)
+  totalMinor     Int          @default(0)
+  sourceType     String?      // PACKAGE_VERSION|CUSTOM
+  sourceId       String?
+  position       Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  @@index([quoteVersionId])
+}
+
+model QuoteDecision {
+  id                  String   @id @default(cuid())
+  quoteId             String
+  quote               Quote    @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  quoteVersionId      String
+  decision            String   // ACCEPTED|REJECTED
+  decisionByActorType String   // USER|EXTERNAL_TOKEN
+  decisionByActorId   String?
+  comment             String?
+  idempotencyKey      String   @unique
+  createdAt           DateTime @default(now())
+
+  @@index([quoteId])
+}
+
+model QuoteAccessToken {
+  id             String    @id @default(cuid())
+  quoteId        String
+  quote          Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  quoteVersionId String
+  tokenHash      String    @unique // SHA-256 of random token
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  usedAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([quoteId])
+}
+
+model DealConversion {
+  id                String      @id @default(cuid())
+  tenantId          String
+  leadId            String?
+  lead              Lead?       @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  opportunityId     String
+  opportunity       Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  quoteId           String?
+  clientTenantId    String?
+  projectId         String?
+  subscriptionId    String?
+  convertedByUserId String?
+  convertedByUser   User?       @relation("DealConverter", fields: [convertedByUserId], references: [id], onDelete: SetNull)
+  idempotencyKey    String      @unique
+  createdAt         DateTime    @default(now())
+
+  @@index([opportunityId])
+  @@index([clientTenantId])
 }
 
 // ----------------------------------------------------------------------
@@ -1200,14 +1458,108 @@ model InvoiceSequence {
   @@unique([scope])
 }
 
-model Commission {
-  id        String   @id @default(cuid())
-  agentId   String // User ID
-  amount    Decimal  @db.Decimal(10, 2)
-  currency  String   @default("SAR")
-  status    String   @default("PENDING")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model CommissionPlan {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rules    CommissionRule[]
+  accruals CommissionAccrual[]
+
+  @@index([tenantId])
+}
+
+model CommissionRule {
+  id               String         @id @default(cuid())
+  commissionPlanId String
+  commissionPlan   CommissionPlan @relation(fields: [commissionPlanId], references: [id], onDelete: Cascade)
+  ruleType         String         // PERCENTAGE_DEAL|PERCENTAGE_INVOICE|FIXED|TIERED
+  ratePercent      Decimal?       @db.Decimal(5, 4)
+  fixedAmountMinor Int?
+  minValueMinor    Int?
+  maxValueMinor    Int?
+  packageId        String?
+  active           Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+}
+
+model CommissionAccrual {
+  id               String          @id @default(cuid())
+  tenantId         String
+  tenant           Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  agentId          String
+  agent            User            @relation("CommissionAgent", fields: [agentId], references: [id], onDelete: Cascade)
+  commissionPlanId String?
+  commissionPlan   CommissionPlan? @relation(fields: [commissionPlanId], references: [id], onDelete: SetNull)
+  sourceType       String          // QUOTE_ACCEPTED|INVOICE_PAID|DEAL_WON
+  sourceId         String
+  amountMinor      Int
+  currency         String          @default("SAR")
+  status           String          @default("PENDING") // PENDING|EARNED|APPROVED|PAID|REVERSED|CANCELLED
+  idempotencyKey   String          @unique
+  earnedAt         DateTime?
+  approvedAt       DateTime?
+  paidAt           DateTime?
+  reversedAt       DateTime?
+  notes            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  adjustments CommissionAdjustment[]
+
+  @@index([tenantId, agentId, status])
+  @@index([sourceId, sourceType])
+}
+
+model CommissionAdjustment {
+  id                  String            @id @default(cuid())
+  commissionAccrualId String
+  commissionAccrual   CommissionAccrual @relation(fields: [commissionAccrualId], references: [id], onDelete: Cascade)
+  adjustedByUserId    String
+  adjustedByUser      User              @relation("CommissionAdjuster", fields: [adjustedByUserId], references: [id], onDelete: Cascade)
+  reason              String
+  deltaMinor          Int
+  createdAt           DateTime          @default(now())
+
+  @@index([commissionAccrualId])
+}
+
+model CommissionPayout {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  agentId     String
+  agent       User     @relation("PayoutAgent", fields: [agentId], references: [id], onDelete: Cascade)
+  amountMinor Int
+  currency    String   @default("SAR")
+  paidAt      DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, agentId])
+}
+
+model SalesTarget {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  userId          String
+  user            User     @relation("SalesTargetUser", fields: [userId], references: [id], onDelete: Cascade)
+  periodStart     DateTime
+  periodEnd       DateTime
+  targetType      String   // LEADS_CONTACTED|QUALIFIED_LEADS|QUOTES_SENT|DEALS_WON|REVENUE_WON|REVENUE_PAID
+  targetValue     Int
+  currency        String   @default("SAR")
+  createdByUserId String?
+  createdByUser   User?    @relation("SalesTargetCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+
+  @@index([tenantId, userId, periodStart])
 }
 
 // ----------------------------------------------------------------------

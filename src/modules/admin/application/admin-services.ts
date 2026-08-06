@@ -243,21 +243,76 @@ export async function getAdminInvoices(_ctx: AdminContext, page = 1, status?: st
 
 // ─── CRM ──────────────────────────────────────────────────────────────────────
 
-export async function getAdminLeads(_ctx: AdminContext, page = 1) {
+export async function getAdminLeads(_ctx: AdminContext, page = 1, options: { status?: string; search?: string } = {}) {
   const pageSize = 20
+  const where = {
+    deletedAt: null,
+    ...(options.status ? { status: options.status } : {}),
+    ...(options.search ? {
+      OR: [
+        { companyName: { contains: options.search, mode: 'insensitive' as const } },
+        { contactName: { contains: options.search, mode: 'insensitive' as const } },
+        { email: { contains: options.search, mode: 'insensitive' as const } },
+      ]
+    } : {}),
+  }
   const [leads, total] = await Promise.all([
     prisma.lead.findMany({
+      where,
       skip: (page - 1) * pageSize,
       take: pageSize,
       orderBy: { createdAt: 'desc' },
       include: {
         tenant: { select: { name: true } },
-        assignments: true,
+        assignedAgent: { select: { name: true } },
+        _count: { select: { activities: true, opportunities: true } },
       },
     }),
-    prisma.lead.count(),
+    prisma.lead.count({ where }),
   ])
   return { leads, total, page, pageSize, totalPages: Math.ceil(total / pageSize) }
+}
+
+export async function getAdminOpportunities(_ctx: AdminContext, page = 1, options: { status?: string } = {}) {
+  const pageSize = 20
+  const where = { ...(options.status ? { status: options.status } : {}) }
+  const [opportunities, total] = await Promise.all([
+    prisma.opportunity.findMany({
+      where,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        tenant: { select: { name: true } },
+        lead: { select: { companyName: true, contactName: true } },
+        assignedAgent: { select: { name: true } },
+        pipelineStage: { select: { nameAr: true, code: true } },
+      },
+    }),
+    prisma.opportunity.count({ where }),
+  ])
+  return { opportunities, total, page, pageSize, totalPages: Math.ceil(total / pageSize) }
+}
+
+export async function getAdminQuotes(_ctx: AdminContext, page = 1, options: { status?: string } = {}) {
+  const pageSize = 20
+  const where = { ...(options.status ? { status: options.status } : {}) }
+  const [quotes, total] = await Promise.all([
+    prisma.quote.findMany({
+      where,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        tenant: { select: { name: true } },
+        lead: { select: { companyName: true } },
+        assignedAgent: { select: { name: true } },
+        currentVersion: { select: { totalMinor: true, versionNumber: true } },
+      },
+    }),
+    prisma.quote.count({ where }),
+  ])
+  return { quotes, total, page, pageSize, totalPages: Math.ceil(total / pageSize) }
 }
 
 // ─── Approvals ────────────────────────────────────────────────────────────────

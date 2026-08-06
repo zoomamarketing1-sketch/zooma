@@ -1,3 +1,5 @@
+"use server"
+
 import { PackageService, PackagePriceInput, PackageLimitInput } from "@/modules/billing/application/package-service"
 import { revalidatePath } from "next/cache"
 

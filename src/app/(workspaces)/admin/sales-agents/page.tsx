@@ -1,29 +1,69 @@
-import { requireAdminContext } from '@/modules/auth/application/admin-context';
+import { requireAdminContext } from '@/modules/auth/application/admin-context'
+import { prisma } from '@/lib/db/prisma'
+import Link from 'next/link'
 
 export const metadata = {
-  title: 'مندوبو المبيعات | ZOOMA Admin',
-};
+  title: 'مندوبي المبيعات | ZOOMA Admin',
+}
 
 export default async function SalesAgentsPage() {
-  await requireAdminContext({ permission: 'admin.sales_agents.read' });
+  const ctx = await requireAdminContext({ permission: 'admin.sales_agents.read' })
+
+  // Find all users who are members of this internal tenant
+  const memberships = await prisma.membership.findMany({
+    where: { tenantId: ctx.internalTenantId, active: true },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          _count: {
+            select: {
+              assignedLeads: { where: { deletedAt: null } },
+              assignedOpportunities: { where: { status: 'WON' } },
+            },
+          },
+        },
+      },
+    },
+  })
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-white">مندوبو المبيعات</h1>
+    <div className="space-y-6" dir="rtl">
+      <div>
+        <h1 className="text-2xl font-bold text-white">فريق ومندوبي المبيعات</h1>
+        <p className="text-slate-400 text-sm mt-1">عرض أداء مندوبي المبيعات ونسب تحقيق الأهداف</p>
       </div>
 
-      <div className="bg-slate-800 rounded-xl border border-slate-700/50 p-12 text-center shadow-sm">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-700/50 text-slate-400 mb-4 border border-slate-600/50">
-          <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-        </div>
-        <h2 className="text-lg font-medium text-white mb-2">قيد التطوير</h2>
-        <p className="text-slate-400 text-sm max-w-md mx-auto">
-          تتوفر بيانات مندوبي المبيعات في المرحلة القادمة. جاري العمل على تطوير لوحة تحكم مخصصة لإدارة المبيعات وتتبع الأداء.
-        </p>
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <table className="w-full text-right text-sm">
+          <thead className="bg-slate-800/40 border-b border-slate-800">
+            <tr>
+              <th className="px-4 py-3 text-slate-400 font-medium">الاسم</th>
+              <th className="px-4 py-3 text-slate-400 font-medium">البريد الإلكتروني</th>
+              <th className="px-4 py-3 text-slate-400 font-medium">العملاء المحتملين</th>
+              <th className="px-4 py-3 text-slate-400 font-medium">الصفقات الناجحة</th>
+              <th className="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800 text-slate-300">
+            {memberships.map(({ user }) => (
+              <tr key={user.id} className="hover:bg-slate-700/20 transition-colors">
+                <td className="px-4 py-3 text-white font-medium">{user.name}</td>
+                <td className="px-4 py-3 text-slate-400">{user.email}</td>
+                <td className="px-4 py-3">{user._count.assignedLeads} عميل</td>
+                <td className="px-4 py-3 text-green-400 font-semibold">{user._count.assignedOpportunities} صفقة</td>
+                <td className="px-4 py-3">
+                  <Link href={`/admin/sales-agents/${user.id}`} className="text-xs text-violet-400 hover:text-violet-300">
+                    عرض الأداء التفصيلي ←
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
-  );
+  )
 }

@@ -28,6 +28,9 @@ async function main() {
     'export.request.client', 'export.request.admin', 'export.read.own', 'export.read.all', 'export.cancel', 'export.process',
     'package.read', 'package.create', 'package.version.publish', 'package.archive', 'package.assign', 'package.override', 'package.usage.read', 'package.usage.adjust',
     'portfolio.read', 'portfolio.create', 'portfolio.update', 'portfolio.publish', 'portfolio.delete',
+    // Phase 6 CRM & Sales
+    'sales.workspace.read', 'sales.leads.read', 'sales.opportunities.read', 'sales.quotes.read', 'sales.commissions.read',
+    'admin.quotes.read', 'admin.quotes.manage', 'admin.commissions.read', 'admin.commissions.manage',
     // Phase 7B - Staff
     'staff.workspace.read', 'staff.tasks.read_assigned', 'staff.tasks.update_assigned', 'staff.projects.read_assigned', 'staff.files.read_assigned', 'staff.conversations.read_assigned', 'staff.conversations.reply_assigned', 'staff.deadlines.read',
     // Phase 7B - Design
@@ -93,7 +96,20 @@ async function main() {
         'admin.clients.read',
         'admin.crm.read', 'admin.crm.manage', 'admin.crm.assign',
         'admin.sales_agents.read', 'admin.sales_agents.manage',
+        'admin.quotes.read', 'admin.quotes.manage',
+        'admin.commissions.read', 'admin.commissions.manage',
         'admin.reports.read', 'admin.reports.export'
+      ]
+    },
+    {
+      name: 'SALES_AGENT',
+      description: 'Sales Agent',
+      perms: [
+        'sales.workspace.read',
+        'sales.leads.read',
+        'sales.opportunities.read',
+        'sales.quotes.read',
+        'sales.commissions.read'
       ]
     },
     { 
