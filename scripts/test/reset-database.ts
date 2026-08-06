@@ -32,6 +32,7 @@ export async function resetVerifiedTestDatabase(prismaClient: PrismaClient, suit
     prismaClient.auditEvent.deleteMany({}),
     
     prismaClient.outboxEvent.deleteMany({}),
+    prismaClient.notification.deleteMany({}),
     prismaClient.workAssignmentMember.deleteMany({}),
     prismaClient.workAssignment.deleteMany({}),
     prismaClient.conversationHandoff.deleteMany({}),

@@ -1,12 +1,16 @@
 import { requireStaffContext } from '@/modules/auth/application/staff-context'
+import { NotificationsCenter } from '../../_components/notifications-center'
 
-export default async function Page() {
-  const ctx = await requireStaffContext('staff.workspace.read')
+export const metadata = {
+  title: 'الإشعارات | لوحة الموظفين',
+}
+
+export default async function StaffNotificationsPage() {
+  await requireStaffContext('staff.workspace.read')
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">notifications</h1>
-      <p>This is a scaffolded page for src/app/staff/notifications/page.tsx.</p>
+    <div className="py-6">
+      <NotificationsCenter />
     </div>
   )
 }

@@ -1,10 +1,10 @@
 import { ReactNode } from "react"
 import { requireStaffContext } from "@/modules/auth/application/staff-context"
-import { prisma } from "@/lib/db/prisma"
 import { WorkspaceShell } from "@/components/workspace/workspace-shell"
 import { WorkspaceNavManager } from "@/components/workspace/workspace-nav-manager"
 import { WorkspaceUserMenu } from "@/components/workspace/workspace-user-menu"
 import { WorkspaceNotificationsTrigger } from "@/components/workspace/workspace-notifications-trigger"
+import { getUnreadCount } from "@/modules/notifications/application/notification-service"
 import { Home, Briefcase, CheckSquare, Calendar, FolderOpen, Send, Palette, Code, LifeBuoy } from "lucide-react"
 
 export const metadata = {
@@ -22,6 +22,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   const context = await requireStaffContext()
   
   const user = context.user
+  const unreadCount = await getUnreadCount(context.userId)
 
   // Define staff navigation groups
   const allGroups = [
@@ -66,7 +67,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
           <>
             <div className="flex-1" />
             <div className="flex items-center gap-2">
-              <WorkspaceNotificationsTrigger unreadCount={0} />
+              <WorkspaceNotificationsTrigger unreadCount={unreadCount} />
               {user && <WorkspaceUserMenu user={user} />}
             </div>
           </>

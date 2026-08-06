@@ -60,6 +60,7 @@ model User {
   commissionPayouts        CommissionPayout[]   @relation("PayoutAgent")
   salesTargets             SalesTarget[]        @relation("SalesTargetUser")
   createdSalesTargets      SalesTarget[]        @relation("SalesTargetCreator")
+  notifications            Notification[]       @relation("UserNotifications")
 }
 
 model Session {
@@ -463,6 +464,7 @@ model Tenant {
   commissionAccruals CommissionAccrual[]
   commissionPayouts  CommissionPayout[]
   salesTargets       SalesTarget[]
+  notifications      Notification[]       @relation("TenantNotifications")
 }
 
 model Membership {
@@ -1567,12 +1569,23 @@ model SalesTarget {
 // ----------------------------------------------------------------------
 
 model Notification {
-  id        String    @id @default(cuid())
-  userId    String
-  title     String
-  body      String?
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  tenantId    String?
+  tenant      Tenant?   @relation("TenantNotifications", fields: [tenantId], references: [id], onDelete: Cascade)
+  type        String
+  category    String    @default("GENERAL") // GENERAL, CRM, TASK, BILLING, SYSTEM
+  title       String
+  body        String?
+  actionUrl   String?
+  metadata    Json?
+  dedupeKey   String?   @unique
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }
 
 enum FileVisibility {

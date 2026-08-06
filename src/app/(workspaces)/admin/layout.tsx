@@ -1,10 +1,10 @@
 import { ReactNode } from "react"
 import { requireAdminContext } from "@/modules/auth/application/admin-context"
-import { prisma } from "@/lib/db/prisma"
 import { WorkspaceShell } from "@/components/workspace/workspace-shell"
 import { WorkspaceNavManager } from "@/components/workspace/workspace-nav-manager"
 import { WorkspaceUserMenu } from "@/components/workspace/workspace-user-menu"
 import { WorkspaceNotificationsTrigger } from "@/components/workspace/workspace-notifications-trigger"
+import { getUnreadCount } from "@/modules/notifications/application/notification-service"
 import { LayoutDashboard, Users, Briefcase, FileText, CheckSquare, Settings, ShieldAlert, LifeBuoy } from "lucide-react"
 
 export const metadata = {
@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const context = await requireAdminContext({ permission: 'admin.dashboard.read' })
   
   const user = context.user
+  const unreadCount = user ? await getUnreadCount(user.id) : 0
   
   // Define admin navigation groups
   const allGroups = [
@@ -65,7 +66,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <>
             <div className="flex-1" />
             <div className="flex items-center gap-2">
-              <WorkspaceNotificationsTrigger unreadCount={0} />
+              <WorkspaceNotificationsTrigger unreadCount={unreadCount} />
               {user && <WorkspaceUserMenu user={user} />}
             </div>
           </>

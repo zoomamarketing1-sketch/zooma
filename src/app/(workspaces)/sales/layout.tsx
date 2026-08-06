@@ -1,11 +1,11 @@
 import { ReactNode } from "react"
 import { requireSalesContext } from "@/modules/auth/application/sales-context"
-import { prisma } from "@/lib/db/prisma"
 import { WorkspaceShell } from "@/components/workspace/workspace-shell"
 import { WorkspaceNavManager } from "@/components/workspace/workspace-nav-manager"
 import { WorkspaceUserMenu } from "@/components/workspace/workspace-user-menu"
 import { WorkspaceNotificationsTrigger } from "@/components/workspace/workspace-notifications-trigger"
-import { LayoutDashboard, Users, Target, CalendarClock, FileSignature, Wallet, LineChart, FileText, BadgeDollarSign, TrendingUp } from "lucide-react"
+import { getUnreadCount } from "@/modules/notifications/application/notification-service"
+import { LayoutDashboard, Users, Target, FileText, BadgeDollarSign, TrendingUp, BarChart3 } from "lucide-react"
 
 export const metadata = {
   title: {
@@ -18,6 +18,7 @@ export default async function SalesLayout({ children }: { children: ReactNode })
   const context = await requireSalesContext('sales.workspace.read')
   
   const user = context.user
+  const unreadCount = await getUnreadCount(context.userId)
 
   // Define sales navigation groups
   const allGroups = [
@@ -39,6 +40,7 @@ export default async function SalesLayout({ children }: { children: ReactNode })
       title: "الأداء",
       items: [
         { title: "العمولات", href: "/sales/commissions", icon: <BadgeDollarSign className="h-4 w-4" /> },
+        { title: "تقرير المبيعات", href: "/sales/reports", icon: <BarChart3 className="h-4 w-4" /> },
         { title: "تحليل الأداء", href: "/sales/performance", icon: <TrendingUp className="h-4 w-4" /> },
       ]
     }
@@ -59,7 +61,7 @@ export default async function SalesLayout({ children }: { children: ReactNode })
           <>
             <div className="flex-1" />
             <div className="flex items-center gap-2">
-              <WorkspaceNotificationsTrigger unreadCount={0} />
+              <WorkspaceNotificationsTrigger unreadCount={unreadCount} />
               {user && <WorkspaceUserMenu user={user} />}
             </div>
           </>
