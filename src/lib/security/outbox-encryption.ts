@@ -18,19 +18,28 @@ export type OutboxAadData = {
 }
 
 function getOutboxKey(keyVersion: string): Buffer {
-  const envKeyVersion = ServerEnv.OUTBOX_ENCRYPTION_KEY_VERSION || '1'
+  const envKeyVersion = ServerEnv.OUTBOX_ENCRYPTION_KEY_VERSION
+  if (!envKeyVersion) {
+    throw new Error('OUTBOX_CONFIGURATION_ERROR: OUTBOX_ENCRYPTION_KEY_VERSION is not configured')
+  }
   if (keyVersion !== envKeyVersion) {
-    throw new Error(`Unknown key version: ${keyVersion}`)
+    throw new Error(`OUTBOX_CONFIGURATION_ERROR: Unknown key version: ${keyVersion}`)
   }
   
   const b64Key = ServerEnv.OUTBOX_ENCRYPTION_KEY
   if (!b64Key) {
-    throw new Error('OUTBOX_ENCRYPTION_KEY is not configured')
+    throw new Error('OUTBOX_CONFIGURATION_ERROR: OUTBOX_ENCRYPTION_KEY is not configured')
   }
 
-  const key = Buffer.from(b64Key, 'base64')
+  let key: Buffer
+  try {
+    key = Buffer.from(b64Key, 'base64')
+  } catch (e) {
+    throw new Error('OUTBOX_CONFIGURATION_ERROR: OUTBOX_ENCRYPTION_KEY is not valid base64')
+  }
+
   if (key.length !== 32) {
-    throw new Error('OUTBOX_ENCRYPTION_KEY must be exactly 32 bytes when base64 decoded')
+    throw new Error('OUTBOX_CONFIGURATION_ERROR: OUTBOX_ENCRYPTION_KEY must be exactly 32 bytes when base64 decoded')
   }
 
   return key

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { generateGoogleAuthUrl, verifyGoogleCallback, processGoogleLogin, linkGoogleAccount } from '../src/modules/auth/application/google-auth-service'
 import type { GoogleOidcClient } from '../src/modules/auth/infrastructure/google-oidc-client'
@@ -45,6 +45,10 @@ describe('Exhaustive Google OIDC Contract', () => {
     await globalPrisma.externalIdentity.deleteMany()
     await globalPrisma.user.deleteMany()
     await globalPrisma.oidcLoginTransaction.deleteMany()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   afterAll(async () => {

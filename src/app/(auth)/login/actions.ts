@@ -64,9 +64,35 @@ export async function loginWithPasswordAction(prevState: LoginState, formData: F
     } else {
       destination = getSafeWorkspaceReturnPath('CLIENT', returnTo);
     }
-  } catch (err) {
+  } catch (err: any) {
     const correlationId = crypto.randomUUID()
     console.error(`[Client-Login-Action] Error [${correlationId}]:`, err)
+    const errMsg = err?.message || String(err)
+    const errCode = err?.code || ''
+    
+    const isInfra = 
+      errMsg.includes('PRODUCTION_CONFIGURATION_ERROR') ||
+      errMsg.includes('RATE_LIMIT_PROVIDER_ERROR') ||
+      errMsg.includes('RATE_LIMIT_CONFIGURATION_ERROR') ||
+      errMsg.includes('OUTBOX_CONFIGURATION_ERROR') ||
+      errCode === 'RATE_LIMIT_PROVIDER_ERROR' ||
+      errCode === 'PRODUCTION_CONFIGURATION_ERROR' ||
+      errCode === 'DATABASE_UNAVAILABLE' ||
+      errMsg.includes('PrismaClientInitializationError') ||
+      errMsg.includes('PrismaClientRustPanicError') ||
+      errMsg.includes('Can\'t reach database server') ||
+      errMsg.includes('database connection') ||
+      errMsg.includes('pool') ||
+      errMsg.includes('connection timeout') ||
+      errCode.startsWith('P1') ||
+      errCode.startsWith('P2024')
+
+    if (isInfra) {
+      return {
+        success: false,
+        message: `تعذر تسجيل الدخول حالياً. يرجى المحاولة بعد قليل. رمز التتبع: ${correlationId}`
+      }
+    }
     return { success: false, message: "تعذر تسجيل الدخول باستخدام هذه البيانات." }
   }
 

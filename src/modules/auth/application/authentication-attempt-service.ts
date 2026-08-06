@@ -56,7 +56,14 @@ export async function enforceAuthenticationBlock(context: AuthAttemptContext): P
       limit: 10,
       windowMs: 300000,
     })
-  } catch (err) {
+  } catch (err: any) {
+    const env = process.env.APP_ENV || process.env.NODE_ENV
+    if (env === 'production' || env === 'preview') {
+      if (err?.message?.includes('RATE_LIMIT_CONFIGURATION_ERROR')) {
+        throw new Error('PRODUCTION_CONFIGURATION_ERROR: Rate limiter is not correctly configured.')
+      }
+      throw new Error('RATE_LIMIT_PROVIDER_ERROR: Rate limiter provider is unavailable.')
+    }
     // Graceful fallback
   }
 

@@ -4,7 +4,7 @@ import { markRead } from '@/modules/notifications/application/notification-servi
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const sessionData = await validateSession()
   if (!sessionData) {
@@ -12,7 +12,7 @@ export async function PATCH(
   }
 
   try {
-    const { id } = params
+    const { id } = await params
     await markRead(sessionData.user.id, id)
     return NextResponse.json({ success: true })
   } catch (error: any) {
