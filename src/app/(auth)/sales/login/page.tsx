@@ -8,7 +8,6 @@ import { TrendingUp, AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Suspense, useActionState, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { loginSalesAction } from "./actions"
-import Link from "next/link"
 
 function SalesLoginForm() {
   const searchParams = useSearchParams()
@@ -59,12 +58,7 @@ function SalesLoginForm() {
             />
           </div>
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-orange-950">كلمة المرور</Label>
-              <Link href="/sales/forgot-password" className="text-xs text-orange-600 hover:underline">
-                نسيت كلمة المرور؟
-              </Link>
-            </div>
+            <Label htmlFor="password" className="text-orange-950">كلمة المرور</Label>
             <div className="relative">
               <Input
                 id="password"

@@ -25,7 +25,7 @@ export default async function SalesNewQuotePage() {
             <label className="block text-xs text-slate-400 mb-1">البنود</label>
             <input type="text" placeholder="الوصف" className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" required />
           </div>
-          <button type="submit" disabled className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-sm font-medium transition-colors cursor-not-allowed opacity-50">
+          <button type="submit" disabled className="w-full py-2.5 bg-[#8C41F6] hover:bg-[#7b39d9] text-white rounded-lg text-sm font-medium transition-colors cursor-not-allowed opacity-50">
             حفظ كمسودة
           </button>
         </form>

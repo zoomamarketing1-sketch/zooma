@@ -39,6 +39,13 @@
   --color-brand-subtle: var(--brand-subtle);
   --color-brand-foreground: var(--brand-foreground);
 
+  /* ZOOMA Canonical Purple mapping overrides */
+  --color-indigo-500: #8C41F6;
+  --color-indigo-600: #7b39d9;
+  --color-violet-500: #8C41F6;
+  --color-violet-600: #7b39d9;
+  --color-violet-700: #6830B8;
+
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);

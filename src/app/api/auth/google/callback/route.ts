@@ -11,18 +11,28 @@ export async function GET(request: NextRequest) {
   const error = request.nextUrl.searchParams.get('error')
 
   if (error) {
-    return NextResponse.redirect(new URL('/login?error=google_auth_failed', request.url))
+    return NextResponse.redirect(new URL('/login?error=GoogleAuthFailed', request.url))
   }
 
   if (!code || !state) {
-    return NextResponse.redirect(new URL('/login?error=missing_params', request.url))
+    return NextResponse.redirect(new URL('/login?error=GoogleAuthFailed', request.url))
   }
 
+  // Token exchange & transaction consumption wrapped in try/catch
+  let verification
   try {
-    const { identity, returnPath } = await verifyGoogleCallback({
+    verification = await verifyGoogleCallback({
       code,
       state
     })
+  } catch (err: any) {
+    console.error('Google Callback Token Exchange / Transaction Consumption Failed:', err.message || err)
+    return NextResponse.redirect(new URL('/login?error=GoogleAuthFailed', request.url))
+  }
+
+  // Login processing and session creation
+  try {
+    const { identity, returnPath } = verification
 
     const user = await processGoogleLogin(identity.providerSubject, identity.email)
 
@@ -32,17 +42,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(destination, request.url))
   } catch (error: any) {
     const message = error instanceof Error ? error.message : String(error)
-    const code = error.code
-    console.error('Google Auth Callback Error:', message, code)
+    console.error('Google Auth Login Processing Failed:', message)
     
     if (message.includes('OIDC_NO_ACCOUNT_FOUND_REQUIRES_REGISTRATION') || message.includes('OIDC_EMAIL_EXISTS_REQUIRES_LINKING')) {
       return NextResponse.redirect(new URL('/register?error=google_requires_registration', request.url))
     }
     
-    if (code === 'DATABASE_UNAVAILABLE' || code === 'RATE_LIMIT_PROVIDER_ERROR') {
-      return NextResponse.redirect(new URL('/login?error=service_unavailable', request.url))
-    }
-
-    return NextResponse.redirect(new URL('/login?error=google_auth_failed', request.url))
+    return NextResponse.redirect(new URL('/login?error=GoogleAuthFailed', request.url))
   }
 }

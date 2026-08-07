@@ -140,7 +140,9 @@ export default function RegisterPage() {
 
             <div className="flex items-center gap-2">
               <input id="termsAccepted" name="termsAccepted" type="checkbox" required className="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand" disabled={isStarting} />
-              <Label htmlFor="termsAccepted" className="text-sm font-normal">أوافق على شروط الخدمة وسياسة الخصوصية</Label>
+              <Label htmlFor="termsAccepted" className="text-sm font-normal">
+                أوافق على شروط الخدمة و<Link href="/privacy" className="text-blue-600 hover:underline hover:text-blue-800">سياسة الخصوصية</Link>
+              </Label>
             </div>
             {startState.status === "error" && startState.fieldErrors?.termsAccepted && <p className="text-sm text-red-600">{startState.fieldErrors.termsAccepted[0]}</p>}
           </div>
